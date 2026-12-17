@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Help Centre | RecallCare AI{% endblock %}
+
+{% block content %}
+<section class="rc-hero py-5">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge bg-info bg-opacity-25 text-info px-3 py-2 rounded-pill mb-3">Knowledge Base &amp; Self-Service</span>
+        <h1 class="display-5 fw-bold mb-3">How Can We Help You?</h1>
+        <p class="text-light opacity-75 mb-4">Search troubleshooting guides, Hindsight memory privacy documentation, and step-by-step instructions.</p>
+        <form method="get" action="{{ url_for('public.help_home') }}" class="d-flex gap-2 mb-3">
+          <input type="search" name="q" value="{{ query }}" class="form-control form-control-lg rounded-3" placeholder="Search articles, FAQs, or topics...">
+          <button type="submit" class="btn rc-btn-gradient px-4"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('public.contact_support') }}" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-envelope me-1"></i>Contact Support</a>
+          <a href="{{ url_for('assistant.chat') if current_user.is_authenticated else url_for('public.customer_login', next='/assistant/') }}" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-robot me-1"></i>Talk to AI Assistant</a>
+          {% if selected_category or query %}
+            <a href="{{ url_for('public.help_home') }}" class="btn btn-link btn-sm text-warning">Clear filters</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img src="{{ url_for('static', filename='images/help_centre.png') }}" alt="RecallCare Help Centre illustration" class="img-fluid rounded-4 shadow-lg" style="max-height:290px;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    {% if not query and not selected_category %}
+    <h4 class="fw-bold mb-3">Browse by Category</h4>
+    <div class="row g-3 mb-5">
+      {% for cat in category_cards %}
+      <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('public.help_home', category=cat.name) }}" class="text-decoration-none">
+          <div class="rc-glass-card rc-card-hover p-3 h-100 d-flex gap-3 align-items-start">
+            <div class="rc-icon-pill flex-shrink-0"><i class="fa-solid {{ cat.icon }}"></i></div>
+            <div>
+              <h6 class="fw-bold mb-1 text-body">{{ cat.name }}</h6>
+              <p class="small text-muted mb-1">{{ cat.description }}</p>
+              <span class="badge bg-primary bg-opacity-10 text-primary">{{ cat.count }} article{{ 's' if cat.count != 1 else '' }}</span>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <h4 class="fw-bold mb-3">
+          {% if selected_category %}{{ selected_category }} Articles{% elif query %}Search Results for "{{ query }}"{% else %}Popular Help Articles{% endif %}
+        </h4>
+        <div class="row g-3">
+          {% for art in articles %}
+          <div class="col-md-6">
+            <div class="rc-glass-card rc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <span class="badge bg-info bg-opacity-25 text-info mb-2">{{ art.category }}</span>
+                <h6 class="fw-bold"><a href="{{ url_for('public.article_detail', slug=art.slug) }}" class="text-body">{{ art.title }}</a></h6>
+                <p class="small text-muted">{{ art.summary|truncate(120) }}</p>
+              </div>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top small text-muted">
+                <span>Updated {{ art.updated_at.strftime('%b %d, %Y') }}</span>
+                <a href="{{ url_for('public.article_detail', slug=art.slug) }}" class="fw-semibold">Read <i class="fa-solid fa-arrow-right ms-1"></i></a>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="col-12">
+            <div class="rc-glass-card p-4 text-center">
+              <p class="text-muted mb-2">No help articles matched your filter.</p>
+              <a href="{{ url_for('public.help_home') }}" class="btn rc-btn-outline btn-sm">View all articles</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <h4 class="fw-bold mb-3">Frequently Asked Questions</h4>
+        <div class="accordion" id="hcFaqAccordion">
+          {% for faq in faqs %}
+          <div class="accordion-item bg-transparent border rounded-3 mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed bg-transparent small fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#hcFaq{{ faq.id }}">
+                {{ faq.question }}
+              </button>
+            </h2>
+            <div id="hcFaq{{ faq.id }}" class="accordion-collapse collapse" data-bs-parent="#hcFaqAccordion">
+              <div class="accordion-body small text-muted">{{ faq.answer }}</div>
+            </div>
+          </div>
+          {% else %}
+          <div class="rc-glass-card p-3 small text-muted">No FAQs found for this filter.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

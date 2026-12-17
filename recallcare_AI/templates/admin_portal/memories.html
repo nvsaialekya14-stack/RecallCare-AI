@@ -1,0 +1,43 @@
+{% extends 'admin_base.html' %}
+{% block title %}Memory Management | Admin Portal{% endblock %}
+{% block page_title %}Hindsight Memory Management{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search customer, summary, or content..."></div>
+    <div class="col-md-4">
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for val, label in category_choices %}<option value="{{ val }}" {% if cat_f == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-gradient">Filter</button></div>
+  </form>
+</div>
+
+<div class="rc-glass-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Customer</th><th>Bank ID</th><th>Category</th><th>Summary</th><th>Sync</th><th>Updated</th></tr></thead>
+      <tbody>
+        {% for m in memories %}
+        <tr>
+          <td class="fw-semibold">{{ m.customer.display_name }}</td>
+          <td><code class="small">{{ m.bank_id }}</code></td>
+          <td><span class="badge bg-info bg-opacity-25 text-info">{{ m.get_category_display() }}</span></td>
+          <td>
+            <div class="fw-semibold small">{{ m.summary }}</div>
+            <div class="small text-muted">{{ m.content|truncate(100) }}</div>
+          </td>
+          <td>{% if m.synced_to_hindsight %}<span class="badge bg-success">Hindsight</span>{% else %}<span class="badge bg-secondary">Local Mirror</span>{% endif %}</td>
+          <td class="small text-muted">{{ m.updated_at.strftime('%b %d, %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No memories found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

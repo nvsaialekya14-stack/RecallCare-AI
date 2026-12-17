@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | RecallCare AI{% endblock %}
+{% block floating_ai %}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-0 rc-glass-card overflow-hidden shadow-lg">
+      <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5 rc-gradient-bg text-light">
+        <div>
+          <span class="badge bg-info bg-opacity-25 text-info px-3 py-2 rounded-pill mb-3">Every Conversation Remembered</span>
+          <h2 class="fw-bold mb-3">Create Your RecallCare Account</h2>
+          <p class="opacity-75">Get your own private Hindsight memory bank so you never have to re-explain past issues.</p>
+        </div>
+        <img src="{{ url_for('static', filename='images/secure_auth.png') }}" alt="Secure authentication illustration" class="img-fluid rounded-4 shadow-lg my-3">
+        <div class="small opacity-75">Already registered? <a href="{{ url_for('public.customer_login') }}" class="text-info fw-semibold">Sign in here</a></div>
+      </div>
+
+      <div class="col-lg-7 p-4 p-md-5">
+        <h3 class="fw-bold mb-1">Customer Registration</h3>
+        <p class="text-muted small mb-4">Fill in your details to get started.</p>
+
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Full Name</label>
+              <input type="text" name="full_name" value="{{ form_data.full_name|default('') }}" class="form-control" required placeholder="Enter your full name">
+              {% if errors.full_name %}<div class="text-danger small mt-1">{{ errors.full_name }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Username</label>
+              <input type="text" name="username" value="{{ form_data.username|default('') }}" class="form-control" required placeholder="Choose a username">
+              {% if errors.username %}<div class="text-danger small mt-1">{{ errors.username }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Email Address</label>
+              <input type="email" name="email" value="{{ form_data.email|default('') }}" class="form-control" required placeholder="you@example.com">
+              {% if errors.email %}<div class="text-danger small mt-1">{{ errors.email }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Phone Number</label>
+              <input type="text" name="phone_number" value="{{ form_data.phone_number|default('') }}" class="form-control" placeholder="+91 98765 43210">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Password</label>
+              <div class="input-group">
+                <input type="password" name="password" id="regPassword" class="form-control" required placeholder="Min 8 characters">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="regPassword"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              {% if errors.password %}<div class="text-danger small mt-1">{{ errors.password }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Confirm Password</label>
+              <div class="input-group">
+                <input type="password" name="confirm_password" id="regConfirmPassword" class="form-control" required placeholder="Confirm password">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="regConfirmPassword"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              {% if errors.confirm_password %}<div class="text-danger small mt-1">{{ errors.confirm_password }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input type="checkbox" name="accept_terms" id="acceptTerms" class="form-check-input" required>
+                <label class="form-check-label small" for="acceptTerms">
+                  I agree to the RecallCare AI Terms and Conditions and Memory Privacy Policy (no sensitive secrets stored in AI memory).
+                </label>
+              </div>
+              {% if errors.accept_terms %}<div class="text-danger small mt-1">{{ errors.accept_terms }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn rc-btn-gradient w-100 py-2">
+                <i class="fa-solid fa-user-plus me-2"></i>Create Account
+              </button>
+            </div>
+          </div>
+        </form>
+        <div class="text-center small text-muted mt-3">
+          Already have an account? <a href="{{ url_for('public.customer_login') }}" class="fw-semibold">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'admin_base.html' %}
+{% block title %}Manage Customers | Admin Portal{% endblock %}
+{% block page_title %}Manage Customers{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by name, username, email, phone..."></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Accounts</option>
+        <option value="active" {% if status_f == 'active' %}selected{% endif %}>Active Only</option>
+        <option value="inactive" {% if status_f == 'inactive' %}selected{% endif %}>Deactivated Only</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-gradient">Search</button></div>
+  </form>
+</div>
+
+<div class="rc-glass-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Hindsight Bank</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><div class="fw-semibold">{{ c.display_name }}</div><div class="small text-muted">@{{ c.username }}</div></td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.phone_number or '-' }}</td>
+          <td><code class="small">{{ c.customer_profile.hindsight_bank_id if c.customer_profile else '-' }}</code></td>
+          <td>{% if c.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Inactive</span>{% endif %}</td>
+          <td class="small text-muted">{{ c.date_joined.strftime('%b %d, %Y') }}</td>
+          <td><a href="{{ url_for('admin_bp.customer_detail', user_id=c.id) }}" class="btn btn-sm rc-btn-outline">Manage</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No customers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

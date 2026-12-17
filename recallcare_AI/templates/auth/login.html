@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Login | RecallCare AI{% endblock %}
+{% block floating_ai %}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-0 rc-glass-card overflow-hidden shadow-lg">
+      <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 rc-gradient-bg text-light">
+        <div>
+          <span class="badge bg-info bg-opacity-25 text-info px-3 py-2 rounded-pill mb-3">Isolated Hindsight Memory</span>
+          <h2 class="fw-bold mb-3">Welcome Back to Personalized Support</h2>
+          <p class="opacity-75">Sign in to access your Hybrid RAG AI Assistant, track open tickets, and manage everything RecallCare AI remembers in your private Memory Centre.</p>
+        </div>
+        <img src="{{ url_for('static', filename='images/secure_auth.png') }}" alt="Secure authentication illustration" class="img-fluid rounded-4 shadow-lg my-3">
+        <div class="small opacity-75">Need admin access? <a href="{{ url_for('public.admin_login') }}" class="text-info fw-semibold">Go to Administrator Login</a></div>
+      </div>
+
+      <div class="col-lg-6 p-4 p-md-5">
+        <div class="d-flex gap-2 mb-4 p-1 rounded-3 border" style="background: var(--rc-surface-alt);">
+          <a href="{{ url_for('public.customer_login') }}" class="btn rc-btn-gradient btn-sm flex-fill">Customer Login</a>
+          <a href="{{ url_for('public.admin_login') }}" class="btn btn-sm flex-fill text-body">Administrator Login</a>
+        </div>
+        <h3 class="fw-bold mb-1">Customer Login</h3>
+        <p class="text-muted small mb-4">Sign in with your username or email address.</p>
+
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <div class="mb-3">
+            <label class="form-label fw-medium">Email or Username</label>
+            <input type="text" name="identifier" class="form-control" required placeholder="Username or email address">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Password</label>
+            <div class="input-group">
+              <input type="password" name="password" id="loginPassword" class="form-control" required placeholder="Enter your password">
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="loginPassword" aria-label="Show or hide password">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input type="checkbox" name="remember_me" id="rememberMe" class="form-check-input">
+              <label class="form-check-label small" for="rememberMe">Remember me</label>
+            </div>
+            <a href="{{ url_for('public.password_reset') }}" class="small fw-medium">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn rc-btn-gradient w-100 py-2 mb-3">
+            <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+          </button>
+        </form>
+
+        <div class="text-center small text-muted">
+          Don't have an account? <a href="{{ url_for('public.customer_register') }}" class="fw-semibold">Create Account</a>
+        </div>
+        {% if debug_mode %}
+        <div class="mt-4 text-center">
+          <button class="btn btn-sm rc-btn-outline" type="button" data-bs-toggle="collapse" data-bs-target="#demoCustomerBox" aria-expanded="false" aria-controls="demoCustomerBox">
+            <i class="fa-solid fa-key me-1 text-info"></i>Toggle Demo Credentials
+          </button>
+          <div class="collapse mt-2 text-start" id="demoCustomerBox">
+            <div class="p-3 rounded-3 border border-info border-opacity-25 small" style="background: rgba(6,182,212,0.08);">
+              <div class="fw-semibold text-info mb-1"><i class="fa-solid fa-circle-info me-1"></i>Sample Customer Login (Demo)</div>
+              <div>Username: <code>demo_customer</code> (or <code>customer@recallcare.ai</code>)</div>
+              <div>Password: <code>Customer@12345</code></div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

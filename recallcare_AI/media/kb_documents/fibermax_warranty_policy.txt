@@ -1,0 +1,7 @@
+FiberMax Gateway Hardware Warranty & Outage Credit Policy (Synthetic Demo Policy)
+
+1. Router & ONT Replacement Warranty:
+Leased RG-8820AX dual-band routers carry a full replacement warranty during active service. When Level 2 diagnostics confirm persistent WAN/PON drops after a failed router restart, field engineers replace defective ONT units at zero hardware fee.
+
+2. Service Outage Credits:
+Unplanned fiber outages exceeding 6 consecutive hours qualify for a pro-rated monthly bill credit upon ticket verification by Billing & Network Operations.

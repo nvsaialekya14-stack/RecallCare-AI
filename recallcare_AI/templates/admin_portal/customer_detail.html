@@ -1,0 +1,74 @@
+{% extends 'admin_base.html' %}
+{% block title %}{{ customer.display_name }} | Customer Details{% endblock %}
+{% block page_title %}Customer Details: {{ customer.display_name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Edit Customer Account</h5>
+        <span class="badge {{ 'bg-success' if customer.is_active else 'bg-danger' }}">{{ 'Active' if customer.is_active else 'Deactivated' }}</span>
+      </div>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <input type="hidden" name="action" value="edit_customer">
+        <div class="mb-3"><label class="form-label small fw-semibold">Full Name</label><input type="text" name="full_name" value="{{ customer.full_name }}" class="form-control"></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Email</label><input type="email" name="email" value="{{ customer.email }}" class="form-control"></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Phone</label><input type="text" name="phone_number" value="{{ customer.phone_number }}" class="form-control"></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Company</label><input type="text" name="company_name" value="{{ profile.company_name }}" class="form-control"></div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Language</label>
+          <select name="preferred_language" class="form-select">
+            <option value="en" {% if profile.preferred_language == 'en' %}selected{% endif %}>English</option>
+            <option value="te" {% if profile.preferred_language == 'te' %}selected{% endif %}>Telugu</option>
+          </select>
+        </div>
+        <button type="submit" class="btn rc-btn-gradient w-100 mb-3">Save Changes</button>
+      </form>
+      <div class="d-flex gap-2">
+        <form method="post" class="flex-fill">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="action" value="toggle_active">
+          <button type="submit" class="btn btn-outline-warning w-100 btn-sm">{{ 'Deactivate Account' if customer.is_active else 'Activate Account' }}</button>
+        </form>
+        <form method="post" class="flex-fill" onsubmit="return confirm('Permanently delete this customer account and all associated records?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="action" value="delete_customer">
+          <button type="submit" class="btn btn-outline-danger w-100 btn-sm">Delete Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4 mb-4">
+      <h6 class="fw-bold mb-3">Customer Support History ({{ complaints|length }} Complaints)</h6>
+      {% for comp in complaints %}
+        <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2 d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold small">{{ comp.title }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ comp.category }} &bull; {{ comp.priority }} &bull; {{ comp.status }}</div>
+          </div>
+          {% if comp.ticket %}<a href="{{ url_for('admin_bp.ticket_detail', ticket_id=comp.ticket.ticket_id) }}" class="btn btn-sm rc-btn-outline">Ticket</a>{% endif %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No complaints recorded.</p>
+      {% endfor %}
+    </div>
+
+    <div class="rc-glass-card p-4">
+      <h6 class="fw-bold mb-3">Customer Hindsight Memories (Bank: <code>{{ profile.hindsight_bank_id }}</code>)</h6>
+      {% for mem in memories %}
+        <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <span class="badge bg-info bg-opacity-25 text-info mb-1">{{ mem.get_category_display() }}</span>
+          <div class="fw-semibold small">{{ mem.summary }}</div>
+          <div class="small text-muted">{{ mem.content|truncate(140) }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No active memories stored.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

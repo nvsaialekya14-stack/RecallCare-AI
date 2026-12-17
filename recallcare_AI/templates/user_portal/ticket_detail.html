@@ -1,0 +1,83 @@
+{% extends 'portal_base.html' %}
+{% block title %}Ticket {{ ticket.ticket_id }} | RecallCare AI{% endblock %}
+{% block page_title %}Ticket {{ ticket.ticket_id }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="rc-glass-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <span class="badge bg-info bg-opacity-25 text-info mb-2">{{ ticket.ticket_id }}</span>
+          <h4 class="fw-bold mb-1">{{ ticket.title }}</h4>
+          <div class="small text-muted">Created {{ ticket.created_at.strftime('%b %d, %Y %H:%M') }} &bull; Category: {{ ticket.category }} &bull; Priority: {{ ticket.priority }}</div>
+        </div>
+        <span class="badge bg-primary fs-6">{{ ticket.status }}</span>
+      </div>
+
+      {% if ticket.complaint and ticket.complaint.is_recurring %}
+      <div class="alert alert-warning border-0 rounded-3 small">
+        <i class="fa-solid fa-rotate me-1"></i>
+        <strong>Recurring Complaint Alert:</strong> Similar to prior complaint history (similarity score {{ ticket.complaint.duplicate_confidence }}).
+      </div>
+      {% endif %}
+
+      <h6 class="fw-bold mt-3">Description</h6>
+      <p style="white-space: pre-line;">{{ ticket.description }}</p>
+
+      {% if ticket.attachment_path %}
+      <div class="mt-3">
+        <a href="{{ url_for('public.serve_media', filename=ticket.attachment_path) }}" target="_blank" class="btn btn-sm rc-btn-outline"><i class="fa-solid fa-paperclip me-1"></i>View Attachment</a>
+      </div>
+      {% endif %}
+
+      {% if ticket.resolution_notes %}
+      <div class="mt-4 p-3 rounded-3 border border-success border-opacity-25" style="background: rgba(34,197,94,0.08);">
+        <h6 class="fw-bold text-success mb-1"><i class="fa-solid fa-circle-check me-1"></i>Resolution Notes</h6>
+        <p class="mb-0 small">{{ ticket.resolution_notes }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="rc-glass-card p-4">
+      <h6 class="fw-bold mb-3">Ticket Status Timeline</h6>
+      {% for item in history %}
+        <div class="d-flex gap-3 mb-3">
+          <div class="text-info"><i class="fa-solid fa-circle-dot"></i></div>
+          <div>
+            <div class="fw-semibold small">{% if item.old_status %}{{ item.old_status }} &rarr; {% endif %}{{ item.new_status }}</div>
+            <div class="small text-muted">{{ item.note }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ item.created_at.strftime('%b %d, %Y %H:%M') }}{% if item.changed_by %} by {{ item.changed_by.display_name }}{% endif %}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4 mb-4">
+      <h6 class="fw-bold mb-3">Ticket Details</h6>
+      <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+        <li><strong>Customer ID:</strong> #{{ ticket.customer.id }} ({{ ticket.customer.display_name }})</li>
+        <li><strong>Assigned Agent:</strong> {{ ticket.assigned_agent.display_name if ticket.assigned_agent else 'Pending Assignment' }}</li>
+        <li><strong>AI Suggested Category:</strong> {{ ticket.complaint.ai_suggested_category if ticket.complaint else ticket.category }}</li>
+        <li><strong>AI Suggested Priority:</strong> {{ ticket.complaint.ai_suggested_priority if ticket.complaint else ticket.priority }}</li>
+        <li><strong>Est. Sentiment:</strong> {{ (ticket.complaint.sentiment if ticket.complaint else 'neutral')|title }}</li>
+      </ul>
+    </div>
+
+    <div class="rc-glass-card p-4">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Recommended Solutions</h6>
+      {% for rec in recommendations %}
+        <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <div class="fw-semibold small">{{ rec.title }}</div>
+          <div class="text-muted" style="font-size:0.78rem;">{{ rec.steps|truncate(100) }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">Chat with RecallCare AI for interactive troubleshooting.</p>
+      {% endfor %}
+      <a href="{{ url_for('assistant.chat') }}" class="btn rc-btn-gradient btn-sm w-100 mt-2">Discuss in AI Assistant</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

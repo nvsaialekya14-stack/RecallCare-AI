@@ -1,0 +1,84 @@
+{% extends 'admin_base.html' %}
+{% block title %}Review Conversation | Admin Portal{% endblock %}
+{% block page_title %}Conversation Review &amp; Agent Response{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="rc-glass-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h5 class="fw-bold mb-1">{{ conv.title }}</h5>
+          <div class="small text-muted">Customer: {{ conv.customer.display_name }} ({{ conv.customer.email }})</div>
+        </div>
+        <span class="badge bg-info text-dark">{{ conv.status|title }}</span>
+      </div>
+      {% if conv.summary %}
+        <div class="p-3 rounded-3 border border-info border-opacity-25 mb-3 small" style="background:rgba(6,182,212,0.08);">
+          <strong>AI-Generated Summary:</strong> {{ conv.summary }}
+        </div>
+      {% endif %}
+
+      <div class="d-flex flex-column gap-3 mb-4" style="max-height:460px;overflow-y:auto;">
+        {% for m in chat_messages %}
+          <div class="p-3 rounded-4 border {% if m.sender_type == 'customer' %}border-primary{% elif m.sender_type == 'agent' %}border-success{% endif %}">
+            <div class="d-flex justify-content-between small fw-bold mb-1">
+              <span>{{ m.sender_type|title }}</span>
+              <span class="text-muted">{{ m.created_at.strftime('%b %d, %H:%M') }}</span>
+            </div>
+            <div class="small" style="white-space:pre-line;">{{ m.content }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <input type="hidden" name="action" value="agent_reply">
+        <label class="form-label fw-semibold small">Send Human Specialist Reply</label>
+        <div class="input-group">
+          <textarea name="reply_text" rows="2" class="form-control" required placeholder="Type a response to the customer..."></textarea>
+          <button type="submit" class="btn rc-btn-gradient">Send Reply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4 mb-4">
+      <h6 class="fw-bold mb-3">Assign &amp; Update Status</h6>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <input type="hidden" name="action" value="assign_agent">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Assigned Staff</label>
+          <select name="assigned_agent" class="form-select">
+            <option value="">Unassigned</option>
+            {% for staff in staff_users %}<option value="{{ staff.id }}" {% if conv.assigned_agent_id == staff.id %}selected{% endif %}>{{ staff.display_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Status</label>
+          <select name="status" class="form-select">
+            <option value="active" {% if conv.status == 'active' %}selected{% endif %}>Active</option>
+            <option value="escalated" {% if conv.status == 'escalated' %}selected{% endif %}>Escalated</option>
+            <option value="resolved" {% if conv.status == 'resolved' %}selected{% endif %}>Resolved</option>
+          </select>
+        </div>
+        <button type="submit" class="btn rc-btn-gradient w-100">Update Assignment</button>
+      </form>
+    </div>
+
+    <div class="rc-glass-card p-4">
+      <h6 class="fw-bold mb-3">Customer Feedback</h6>
+      {% for fb in feedbacks %}
+        <div class="small border-bottom border-secondary border-opacity-25 py-2">
+          <span class="badge {{ 'bg-success' if fb.rating == 'like' else 'bg-danger' }}">{{ fb.rating|title }}</span>
+          <span class="ms-1 text-muted">{{ fb.message.content|truncate(60) }}</span>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No feedback submitted on this conversation.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}One-Click Hackathon Demo Mode | RecallCare AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="rc-glass-card p-4 mb-4 border-info border-opacity-25">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="badge bg-warning bg-opacity-25 text-warning mb-2"><i class="fa-solid fa-flask me-1"></i>Synthetic ISP Customer Demo (Aarav Sharma / @demo_customer)</span>
+          <h2 class="fw-bold mb-1">10-Step Self-Improving Hindsight Demo</h2>
+          <p class="text-muted small mb-0">
+            Executes real backend calls against <strong>Gemini + Hindsight Memory + ChromaDB RAG + Agent Tools</strong> using synthetic customer data — never fabricated answers.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="demoResetBtn" class="btn btn-outline-warning btn-sm">
+            <i class="fa-solid fa-rotate-left me-1"></i>Reset Synthetic Demo
+          </button>
+          <button type="button" id="demoRunAllBtn" class="btn rc-btn-gradient btn-sm">
+            <i class="fa-solid fa-play me-1"></i>Run Full 10-Step Demo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- 10 Step Controls -->
+      <div class="col-lg-5">
+        <div class="rc-glass-card p-4 h-100">
+          <h6 class="fw-bold mb-3"><i class="fa-solid fa-list-check text-info me-2"></i>Interactive Walkthrough Steps</h6>
+          {% set demo_stages = [
+            (1, 'Steps 1–2: Report Internet Issue & Initial Solution', 'Customer reports evening disconnects; AI suggests restarting router.'),
+            (3, 'Steps 3–4: Solution Failed & Hindsight Retains', 'Customer marks router restart unsuccessful; stored in isolated Hindsight bank.'),
+            (5, 'Step 5: Simulated Logout & New Login Session', 'Opens a fresh conversation with zero chat buffer; memory persists.'),
+            (6, 'Steps 6–8: Cross-Session Recall & RAG Alternative', 'Query "The same problem happened again" recalls failed restart & cites Level 2 SNR guide.'),
+            (9, 'Step 9: Authorized Support Ticket Creation', 'Invokes create_support_ticket tool with recalled ISP history.'),
+            (10, 'Step 10: Customer Feedback Updates Memory', 'Confirms Level 2 patch/SNR fix worked and updates Hindsight.')
+          ] %}
+          <div class="d-flex flex-column gap-2">
+            {% for step_num, label, desc in demo_stages %}
+            <div class="p-3 rounded-3 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold small">{{ label }}</div>
+                <div class="text-muted" style="font-size:0.74rem;">{{ desc }}</div>
+              </div>
+              <button type="button" class="btn btn-sm rc-btn-outline flex-shrink-0 run-demo-step-btn" data-step="{{ step_num }}">
+                Run
+              </button>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Execution Transcript & Memory State -->
+      <div class="col-lg-7">
+        <div class="rc-glass-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+            <h6 class="fw-bold mb-0"><i class="fa-solid fa-terminal text-success me-2"></i>Live Execution Output</h6>
+            <span class="badge bg-secondary" id="demoStateBadge">Ready</span>
+          </div>
+          <div id="demoOutputLog" class="flex-grow-1 overflow-y-auto d-flex flex-column gap-3" style="max-height:520px;">
+            <div class="text-center text-muted py-5">
+              <i class="fa-solid fa-brain fs-1 text-info mb-3 d-block"></i>
+              Click <strong>Reset Synthetic Demo</strong> to start from a clean slate, then run steps individually or click <strong>Run Full 10-Step Demo</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const stepUrl = "{{ url_for('public.demo_step') }}";
+  const resetUrl = "{{ url_for('public.demo_reset') }}";
+  const logEl = document.getElementById('demoOutputLog');
+  const badgeEl = document.getElementById('demoStateBadge');
+  let currentConvId = null;
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function appendStepCard(data) {
+    const rendered = window.rcRenderMarkdown ? window.rcRenderMarkdown(data.reply) : esc(data.reply);
+    const cites = (data.citations || []).map(c => `<span class="badge bg-success bg-opacity-20 text-success me-1">${esc(c.title)}</span>`).join('');
+    const mems = (data.recalled_memories || []).length;
+    const fails = (data.failed_solutions || []).map(f => `<span class="badge bg-danger bg-opacity-20 text-danger me-1">${esc(f.title)}</span>`).join('');
+    const tools = (data.tool_calls || []).map(t => `<code>${esc(t.tool)}</code>`).join(', ');
+
+    const card = document.createElement('div');
+    card.className = 'p-3 rounded-4 border border-info border-opacity-25';
+    card.style.background = 'var(--rc-surface)';
+    card.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-bold small text-info">${esc(data.title)}</span>
+        <span class="badge bg-primary">${esc(data.provider_used || 'live')} ${data.latency_ms ? '• ' + data.latency_ms + 'ms' : ''}</span>
+      </div>
+      <div class="small rc-markdown mb-2">${rendered}</div>
+      <div class="d-flex flex-wrap gap-2 small pt-2 border-top border-secondary border-opacity-25">
+        <span class="badge bg-info text-dark">Recalled Memories: ${mems}</span>
+        ${cites ? `<span>Citations: ${cites}</span>` : ''}
+        ${fails ? `<span>Failed Avoided: ${fails}</span>` : ''}
+        ${tools ? `<span class="text-muted">Tools: ${tools}</span>` : ''}
+      </div>
+    `;
+    logEl.appendChild(card);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  async function executeStep(stepNum) {
+    badgeEl.textContent = `Running Step ${stepNum}...`;
+    badgeEl.className = 'badge bg-warning text-dark';
+    const resp = await fetch(stepUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+      body: JSON.stringify({ step: stepNum, conversation_id: currentConvId })
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || 'Step failed');
+    if (data.conversation_id) currentConvId = data.conversation_id;
+    appendStepCard(data);
+    badgeEl.textContent = `Completed Step ${stepNum}`;
+    badgeEl.className = 'badge bg-success';
+    return data;
+  }
+
+  document.getElementById('demoResetBtn').addEventListener('click', async () => {
+    badgeEl.textContent = 'Resetting...';
+    const resp = await fetch(resetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+      body: JSON.stringify({ mode: 'blank' })
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      currentConvId = null;
+      logEl.innerHTML = `<div class="alert alert-success small mb-0"><i class="fa-solid fa-check-circle me-1"></i>${esc(data.message)}</div>`;
+      badgeEl.textContent = 'Clean Baseline';
+      badgeEl.className = 'badge bg-info text-dark';
+    }
+  });
+
+  document.querySelectorAll('.run-demo-step-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      if (logEl.querySelector('.text-center')) logEl.innerHTML = '';
+      try {
+        await executeStep(parseInt(btn.dataset.step, 10));
+      } catch (err) {
+        window.rcShowToast(err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+
+  document.getElementById('demoRunAllBtn').addEventListener('click', async () => {
+    const runBtn = document.getElementById('demoRunAllBtn');
+    runBtn.disabled = true;
+    logEl.innerHTML = '';
+    try {
+      await fetch(resetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+        body: JSON.stringify({ mode: 'blank' })
+      });
+      currentConvId = null;
+      for (const s of [1, 3, 5, 6, 9, 10]) {
+        await executeStep(s);
+      }
+      window.rcShowToast('All 10 Hackathon Demo steps executed live!', 'success');
+    } catch (err) {
+      window.rcShowToast(err.message || 'Demo run failed.', 'danger');
+    } finally {
+      runBtn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

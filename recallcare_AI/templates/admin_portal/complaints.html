@@ -1,0 +1,73 @@
+{% extends 'admin_base.html' %}
+{% block title %}Complaint Management | Admin Portal{% endblock %}
+{% block page_title %}Complaint Management &amp; AI Classification{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for c in category_choices %}<option value="{{ c }}" {% if cat_f == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for s in status_choices %}<option value="{{ s }}" {% if status_f == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="recurring" value="1" id="recOnly" {% if recurring_only %}checked{% endif %}>
+        <label class="form-check-label small" for="recOnly">Recurring Only</label>
+      </div>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-gradient">Filter</button></div>
+  </form>
+</div>
+
+<div class="rc-glass-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Complaint</th><th>Customer</th><th>Category (Confirm/Edit)</th><th>Priority</th><th>Status</th><th>Flags</th><th>Save</th></tr></thead>
+      <tbody>
+        {% for comp in complaints %}
+        <tr>
+          <form method="post" action="{{ url_for('admin_bp.complaint_update', complaint_id=comp.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <td>
+              <div class="fw-semibold">{{ comp.title|truncate(40) }}</div>
+              <div class="small text-muted">AI: {{ comp.ai_suggested_category or '-' }} / {{ comp.ai_suggested_priority or '-' }}</div>
+            </td>
+            <td class="small">{{ comp.customer.display_name }}</td>
+            <td>
+              <select name="category" class="form-select form-select-sm">
+                {% for c in category_choices %}<option value="{{ c }}" {% if comp.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+              </select>
+            </td>
+            <td>
+              <select name="priority" class="form-select form-select-sm">
+                {% for p in ['Low', 'Medium', 'High', 'Urgent'] %}<option value="{{ p }}" {% if comp.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+              </select>
+            </td>
+            <td>
+              <select name="status" class="form-select form-select-sm">
+                {% for s in status_choices %}<option value="{{ s }}" {% if comp.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+              </select>
+            </td>
+            <td>
+              {% if comp.is_recurring %}<span class="badge bg-warning text-dark">Recurring</span>{% endif %}
+              {% if comp.category_confirmed_by_admin %}<span class="badge bg-success">Confirmed</span>{% endif %}
+            </td>
+            <td><button type="submit" class="btn btn-sm rc-btn-gradient">Confirm</button></td>
+          </form>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No complaints found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+RecallCare Billing, Refund, and Service Level Agreement (SLA) Policy (Synthetic ISP Policy)
+
+Section 1 - Refund Eligibility Window:
+Hardware devices and FiberMax subscription plans purchased directly through RecallCare are eligible for a full refund within 30 calendar days of purchase if unresolved technical defects persist. Duplicate billing charges are eligible for immediate reversal escalation regardless of the 30-day window.
+
+Section 2 - Refund Processing Timeline:
+Approved refunds are processed by an authorized Billing Specialist within 5 to 7 business days back to the original payment method. The AI Assistant must escalate refund execution to a human Billing Specialist and never claim a refund has already been issued.
+
+Section 3 - Support Response SLAs:
+Urgent priority tickets receive initial specialist review within 2 hours. High priority tickets receive review within 4 hours. Standard tickets receive review within 24 hours.

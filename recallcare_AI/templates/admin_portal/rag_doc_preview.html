@@ -1,0 +1,63 @@
+{% extends 'admin_base.html' %}
+{% block title %}{{ doc.title }} | RAG Preview{% endblock %}
+{% block page_title %}Document Preview &amp; Chunks: {{ doc.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin_bp.rag_knowledge_base') }}" class="btn btn-sm rc-btn-outline"><i class="fa-solid fa-arrow-left me-1"></i>Back to RAG Knowledge Base</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Update &amp; Re-Index Document</h5>
+      <form method="post" action="{{ url_for('admin_bp.rag_document_update', doc_id=doc.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Title</label>
+          <input type="text" name="title" value="{{ doc.title }}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Category</label>
+          <select name="category" class="form-select">
+            {% for c in category_choices %}<option value="{{ c }}" {% if doc.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Access Level</label>
+          <select name="access_level" class="form-select">
+            {% for val, label in access_choices %}<option value="{{ val }}" {% if doc.access_level == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Replace File (Optional)</label>
+          <input type="file" name="document" class="form-control" accept=".pdf,.docx,.txt,.csv">
+        </div>
+        <button type="submit" class="btn rc-btn-gradient w-100">Update &amp; Re-Index Vectors</button>
+      </form>
+    </div>
+
+    <div class="rc-glass-card p-4">
+      <h6 class="fw-bold mb-2">Extracted Content Preview</h6>
+      <div class="small text-muted" style="max-height:260px;overflow-y:auto;white-space:pre-line;">{{ doc.extracted_text[:3000] or doc.content_preview }}</div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">Indexed ChromaDB Chunks ({{ chunks|length }})</h5>
+      {% for ch in chunks %}
+        <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-bold text-info">Chunk #{{ ch.chunk_index }} (<code>{{ ch.chroma_id }}</code>)</span>
+            <span class="text-muted">~{{ ch.token_estimate }} words &bull; Retrieved {{ ch.retrieval_count }}x</span>
+          </div>
+          <div class="small" style="white-space:pre-line;">{{ ch.content }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No chunks indexed.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

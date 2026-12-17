@@ -1,0 +1,50 @@
+{% extends 'admin_base.html' %}
+{% block title %}Sentiment Analytics | Admin Portal{% endblock %}
+{% block page_title %}Customer Sentiment Analytics{% endblock %}
+
+{% block content %}
+<div class="alert alert-info border-0 rounded-4 small mb-4">
+  <i class="fa-solid fa-circle-info me-2"></i>
+  Sentiment classifications are automated estimates of message tone (Positive, Neutral, Negative, Frustrated) to help prioritize support, not confirmed emotional states.
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Estimated Sentiment Breakdown</h6>
+      <div style="height:250px;"><canvas id="sentBreakdownChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Recent Negative &amp; Frustrated Customer Messages</h6>
+      <div style="max-height:280px;overflow-y:auto;">
+        {% for m in frustrated_msgs %}
+          <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2">
+            <div class="d-flex justify-content-between small">
+              <strong>{{ m.conversation.customer.display_name }}</strong>
+              <span class="badge rc-badge-sentiment-{{ m.sentiment_label }}">Est. {{ m.sentiment_label|title }}</span>
+            </div>
+            <div class="small text-muted">{{ m.content|truncate(120) }}</div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No negative or frustrated messages logged.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  new Chart(document.getElementById('sentBreakdownChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Positive', 'Neutral', 'Negative', 'Frustrated'],
+      datasets: [{ data: {{ counts_json|safe }}, backgroundColor: ['#22C55E', '#06B6D4', '#F59E0B', '#EF4444'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+</script>
+{% endblock %}

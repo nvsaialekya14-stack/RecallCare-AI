@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ user_theme|default('dark') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RecallCare AI — Hybrid RAG &amp; Hindsight Memory Support{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/recallcare-logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% block navbar %}
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top rc-navbar rc-navbar-adaptive py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('public.landing') }}">
+        <img src="{{ url_for('static', filename='icons/recallcare-logo.svg') }}" alt="RecallCare AI Logo" width="36" height="36">
+        <span>RecallCare <span class="rc-gradient-text">AI</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.landing') }}#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.landing') }}#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.how_it_works') }}">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.demo_mode') }}"><span class="text-info fw-semibold">Live Demo</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.help_home') }}">Help Centre</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.landing') }}#contact">Contact Us</a></li>
+        </ul>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <button type="button" class="btn btn-sm rc-btn-outline px-2 py-1" data-toggle-theme aria-label="Toggle theme" title="Toggle Dark/Light Mode">
+            <i data-theme-icon class="fa-solid fa-sun"></i>
+          </button>
+          {% if current_user.is_authenticated %}
+            {% if current_user.is_staff_member %}
+              <a href="{{ url_for('admin_bp.dashboard') }}" class="btn rc-btn-gradient btn-sm">Admin Portal</a>
+            {% else %}
+              <a href="{{ url_for('customer.dashboard') }}" class="btn rc-btn-gradient btn-sm">Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('public.user_logout') }}" class="btn btn-outline-danger btn-sm">Logout</a>
+          {% else %}
+            <a href="{{ url_for('public.customer_login') }}" class="btn rc-btn-outline btn-sm">Customer Login</a>
+            <a href="{{ url_for('public.admin_login') }}" class="btn rc-btn-outline btn-sm"><i class="fa-solid fa-shield-halved me-1 text-warning"></i>Admin Login</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+  {% endblock %}
+
+  {% include 'includes/messages.html' %}
+
+  <main class="rc-page-enter">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block floating_ai %}
+  <div class="rc-floating-widget" id="rcFloatingWidget">
+    <div class="rc-floating-window d-none" id="rcFloatingWindow" role="dialog" aria-label="RecallCare AI Assistant quick launcher">
+      <div class="p-3 d-flex justify-content-between align-items-center text-white" style="background: linear-gradient(135deg, #7C3AED, #06B6D4);">
+        <div class="d-flex align-items-center gap-2">
+          <img src="{{ url_for('static', filename='icons/recallcare-logo.svg') }}" width="24" height="24" alt="RecallCare AI">
+          <span class="fw-bold small">RecallCare AI Assistant</span>
+        </div>
+        <button type="button" class="btn btn-sm text-white p-0 px-1" id="rcFloatingMinimize" aria-label="Minimize AI assistant">
+          <i class="fa-solid fa-minus"></i>
+        </button>
+      </div>
+      <div class="p-3 small">
+        <div class="p-2 rounded-3 mb-2 border border-info border-opacity-25" style="background: rgba(6,182,212,0.08);">
+          <strong class="text-info d-block mb-1"><i class="fa-solid fa-brain me-1"></i>Hindsight Continuity Ready</strong>
+          {% if current_user.is_authenticated %}
+            Signed in as <strong>{{ current_user.display_name }}</strong>. Jump straight into your memory-powered conversation.
+          {% else %}
+            Sign in to access your isolated customer memory bank, or try our synthetic Live Demo.
+          {% endif %}
+        </div>
+        <div class="d-grid gap-2">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('assistant.chat') }}" class="btn rc-btn-gradient btn-sm">Open AI Support Chat</a>
+            <a href="{{ url_for('assistant.memory_centre') }}" class="btn rc-btn-outline btn-sm">View Memory Centre</a>
+          {% else %}
+            <a href="{{ url_for('public.customer_login', next='/assistant/') }}" class="btn rc-btn-gradient btn-sm">Sign In to AI Assistant</a>
+            <a href="{{ url_for('public.demo_mode') }}" class="btn rc-btn-outline btn-sm">Try Live Demo (No Login)</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="rc-floating-ai-btn border-0 position-relative" id="rcFloatingLauncher" aria-label="Open RecallCare AI Assistant">
+      <span class="rc-unread-dot" id="rcFloatingUnread" title="Hindsight Assistant Ready"></span>
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      <span>Talk to AI</span>
+    </button>
+  </div>
+  {% endblock %}
+
+  <script>
+    window.RC_CSRF_TOKEN = "{{ csrf_token_value }}";
+    {% if current_user.is_authenticated %}
+    window.RC_THEME_SYNC_URL = "{{ url_for('customer.sync_theme_api') }}";
+    {% endif %}
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

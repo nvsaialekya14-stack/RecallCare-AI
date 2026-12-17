@@ -1,0 +1,152 @@
+{% extends 'admin_base.html' %}
+{% block title %}Admin Overview | RecallCare AI{% endblock %}
+{% block page_title %}Administrator Overview &amp; Hybrid RAG Analytics{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Operations, RAG &amp; AI Intelligence Overview</h4>
+    <p class="text-muted small mb-0">Real-time metrics across customers, ChromaDB RAG chunks, Hindsight memory, and tickets.</p>
+  </div>
+  <div class="btn-group">
+    <a href="?range=7d" class="btn btn-sm {{ 'rc-btn-gradient' if range_key == '7d' else 'rc-btn-outline' }}">7 Days</a>
+    <a href="?range=30d" class="btn btn-sm {{ 'rc-btn-gradient' if range_key == '30d' else 'rc-btn-outline' }}">30 Days</a>
+    <a href="?range=90d" class="btn btn-sm {{ 'rc-btn-gradient' if range_key == '90d' else 'rc-btn-outline' }}">90 Days</a>
+    <a href="?range=all" class="btn btn-sm {{ 'rc-btn-gradient' if range_key == 'all' else 'rc-btn-outline' }}">All Time</a>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Customers</div><h3 class="fw-bold mb-0" data-counter="{{ total_customers }}">{{ total_customers }}</h3></div><span class="rc-icon-pill-sm"><i class="fa-solid fa-users"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Conversations</div><h3 class="fw-bold mb-0 text-info" data-counter="{{ total_conversations }}">{{ total_conversations }}</h3></div><span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-comments"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">RAG Docs</div><h3 class="fw-bold mb-0 text-primary" data-counter="{{ indexed_docs_count }}">{{ indexed_docs_count }}</h3></div><span class="rc-icon-pill-sm text-primary"><i class="fa-solid fa-file-lines"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Vector Chunks</div><h3 class="fw-bold mb-0 text-info" data-counter="{{ total_chunks_count }}">{{ total_chunks_count }}</h3></div><span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-layer-group"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Active Complaints</div><h3 class="fw-bold mb-0 text-warning" data-counter="{{ active_complaints }}">{{ active_complaints }}</h3></div><span class="rc-icon-pill-sm text-warning"><i class="fa-solid fa-triangle-exclamation"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Resolved</div><h3 class="fw-bold mb-0 text-success" data-counter="{{ resolved_complaints }}">{{ resolved_complaints }}</h3></div><span class="rc-icon-pill-sm text-success"><i class="fa-solid fa-circle-check"></i></span></div></div></div>
+
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Pending Tickets</div><h4 class="fw-bold mb-0">{{ pending_tickets }}</h4></div><span class="rc-icon-pill-sm"><i class="fa-solid fa-ticket"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Escalated Tickets</div><h4 class="fw-bold mb-0 text-danger">{{ escalated_tickets }}</h4></div><span class="rc-icon-pill-sm text-danger"><i class="fa-solid fa-headset"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Recurring Issues</div><h4 class="fw-bold mb-0 text-warning">{{ recurring_complaints }}</h4></div><span class="rc-icon-pill-sm text-warning"><i class="fa-solid fa-rotate"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Avg Response</div><h4 class="fw-bold mb-0">{{ avg_resp_ms }} ms</h4></div><span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-bolt"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Feedback Score</div><h4 class="fw-bold mb-0 text-success">{{ feedback_score }}%</h4></div><span class="rc-icon-pill-sm text-success"><i class="fa-solid fa-thumbs-up"></i></span></div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="rc-glass-card rc-card-hover p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="text-muted small">Memory Rate</div><h4 class="fw-bold mb-0 text-info">{{ memory_success_rate }}%</h4></div><span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-brain"></i></span></div></div></div>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="rc-glass-card p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-line text-info me-2"></i>Conversation &amp; Recurring Complaint Trends</h6>
+      <div style="height:260px;"><canvas id="trendChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Complaint Category Distribution</h6>
+      <div style="height:260px;"><canvas id="categoryChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="rc-glass-card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-face-smile text-success me-2"></i>Estimated Sentiment</h6><div style="height:210px;"><canvas id="sentimentChart"></canvas></div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="rc-glass-card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-bar text-warning me-2"></i>Ticket Priority</h6><div style="height:210px;"><canvas id="priorityChart"></canvas></div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="rc-glass-card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-circle-check text-success me-2"></i>Resolution Rate</h6><div style="height:210px;"><canvas id="resolutionChart"></canvas></div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="rc-glass-card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-gauge-high text-info me-2"></i>AI Response Latency (ms)</h6><div style="height:210px;"><canvas id="latencyChart"></canvas></div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-ticket text-info me-2"></i>Recent Support Tickets</h6>
+        <a href="{{ url_for('admin_bp.tickets') }}" class="small">Manage all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>ID</th><th>Customer</th><th>Title</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for t in recent_tickets %}
+            <tr>
+              <td class="text-info fw-semibold">{{ t.ticket_id }}</td>
+              <td>{{ t.customer.display_name }}</td>
+              <td>{{ t.title|truncate(35) }}</td>
+              <td>{{ t.priority }}</td>
+              <td><span class="badge bg-primary bg-opacity-25 text-primary">{{ t.status }}</span></td>
+              <td><a href="{{ url_for('admin_bp.ticket_detail', ticket_id=t.ticket_id) }}" class="btn btn-sm rc-btn-outline py-0 px-2">Open</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted text-center">No tickets yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-shield-halved text-warning me-2"></i>Recent Audit Log</h6>
+        <a href="{{ url_for('admin_bp.settings') }}" class="small">View all</a>
+      </div>
+      {% for a in recent_audits %}
+        <div class="small border-bottom border-secondary border-opacity-25 py-2">
+          <div class="fw-semibold">{{ a.action }} <span class="text-muted fw-normal">by {{ a.actor.username if a.actor else 'System' }}</span></div>
+          <div class="text-muted" style="font-size:0.74rem;">{{ a.details|truncate(70) }} &bull; {{ a.created_at.strftime('%b %d, %H:%M') }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No audit entries yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const palette = ['#6366F1', '#8B5CF6', '#06B6D4', '#22C55E', '#F59E0B', '#EF4444', '#EC4899'];
+  new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels: {{ day_labels_json|safe }},
+      datasets: [
+        { label: 'Conversations', data: {{ conv_series_json|safe }}, borderColor: '#6366F1', backgroundColor: 'rgba(99,102,241,0.16)', fill: true, tension: 0.35 },
+        { label: 'Recurring Issues', data: {{ recurring_series_json|safe }}, borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.12)', fill: true, tension: 0.35 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: { labels: {{ cat_labels_json|safe }}, datasets: [{ data: {{ cat_values_json|safe }}, backgroundColor: palette }] },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  new Chart(document.getElementById('sentimentChart'), {
+    type: 'pie',
+    data: { labels: {{ sent_labels_json|safe }}, datasets: [{ data: {{ sent_values_json|safe }}, backgroundColor: ['#22C55E', '#06B6D4', '#F59E0B', '#EF4444'] }] },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  new Chart(document.getElementById('priorityChart'), {
+    type: 'bar',
+    data: { labels: {{ prio_labels_json|safe }}, datasets: [{ label: 'Tickets', data: {{ prio_values_json|safe }}, backgroundColor: ['#94A3B8', '#06B6D4', '#F59E0B', '#EF4444'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('resolutionChart'), {
+    type: 'doughnut',
+    data: { labels: {{ res_labels_json|safe }}, datasets: [{ data: {{ res_values_json|safe }}, backgroundColor: ['#22C55E', '#6366F1'] }] },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  new Chart(document.getElementById('latencyChart'), {
+    type: 'line',
+    data: { labels: {{ day_labels_json|safe }}, datasets: [{ label: 'Avg ms', data: {{ resp_time_series_json|safe }}, borderColor: '#06B6D4', tension: 0.3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+</script>
+{% endblock %}

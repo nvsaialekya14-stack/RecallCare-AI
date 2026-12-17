@@ -1,0 +1,77 @@
+{% extends 'admin_base.html' %}
+{% block title %}Help Centre Management | Admin Portal{% endblock %}
+{% block page_title %}Help Centre FAQs &amp; Contact Requests{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Add New FAQ</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <input type="hidden" name="action" value="create_faq">
+        <div class="mb-2"><label class="form-label small fw-semibold">Question</label><input type="text" name="question" class="form-control" required></div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Category</label>
+          <select name="category" class="form-select">
+            {% for cat in category_choices %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Answer</label><textarea name="answer" rows="3" class="form-control" required></textarea></div>
+        <button type="submit" class="btn rc-btn-gradient w-100">Add FAQ</button>
+      </form>
+    </div>
+
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">FAQs ({{ faqs|length }})</h5>
+      {% for f in faqs %}
+        <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <div class="fw-semibold small">{{ f.question }}</div>
+          <div class="small text-muted mb-2">{{ f.answer|truncate(90) }}</div>
+          <div class="d-flex gap-2">
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+              <input type="hidden" name="action" value="toggle_faq"><input type="hidden" name="faq_id" value="{{ f.id }}">
+              <button type="submit" class="btn btn-sm rc-btn-outline py-0 px-2">{{ 'Unpublish' if f.is_published else 'Publish' }}</button>
+            </form>
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+              <input type="hidden" name="action" value="delete_faq"><input type="hidden" name="faq_id" value="{{ f.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">Incoming Contact Support Requests</h5>
+      {% for req in contacts %}
+        <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-bold">{{ req.subject }}</span>
+            <span class="badge bg-info bg-opacity-25 text-info">{{ req.status|title }}</span>
+          </div>
+          <div class="small text-muted mb-1">{{ req.name }} ({{ req.email }}) &bull; {{ req.category }}</div>
+          <p class="small mb-2">{{ req.message }}</p>
+          <form method="post" class="d-flex gap-2 align-items-center">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <input type="hidden" name="action" value="update_contact_status">
+            <input type="hidden" name="contact_id" value="{{ req.id }}">
+            <select name="status" class="form-select form-select-sm" style="width:auto;">
+              <option value="new" {% if req.status == 'new' %}selected{% endif %}>New</option>
+              <option value="in_review" {% if req.status == 'in_review' %}selected{% endif %}>In Review</option>
+              <option value="resolved" {% if req.status == 'resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <button type="submit" class="btn btn-sm rc-btn-outline">Update</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No contact requests submitted yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

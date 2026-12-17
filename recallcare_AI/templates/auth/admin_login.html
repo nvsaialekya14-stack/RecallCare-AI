@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Login | RecallCare AI{% endblock %}
+{% block floating_ai %}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-0 rc-glass-card overflow-hidden shadow-lg">
+      <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 rc-gradient-bg text-light">
+        <div>
+          <span class="badge bg-warning bg-opacity-25 text-warning px-3 py-2 rounded-pill mb-3">Restricted Operations Access</span>
+          <h2 class="fw-bold mb-3">RecallCare AI Administrator Portal</h2>
+          <p class="opacity-75">Manage RAG Knowledge Base documents, monitor ChromaDB embeddings, review Hindsight memory banks, and export analytics.</p>
+        </div>
+        <img src="{{ url_for('static', filename='images/secure_auth.png') }}" alt="Secure authentication illustration" class="img-fluid rounded-4 shadow-lg my-3">
+        <div class="small opacity-75">Customer account? <a href="{{ url_for('public.customer_login') }}" class="text-info fw-semibold">Use Customer Login</a></div>
+      </div>
+
+      <div class="col-lg-6 p-4 p-md-5">
+        <div class="d-flex gap-2 mb-4 p-1 rounded-3 border" style="background: var(--rc-surface-alt);">
+          <a href="{{ url_for('public.customer_login') }}" class="btn btn-sm flex-fill text-body">Customer Login</a>
+          <a href="{{ url_for('public.admin_login') }}" class="btn rc-btn-gradient btn-sm flex-fill">Administrator Login</a>
+        </div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="fa-solid fa-shield-halved text-warning fs-4"></i>
+          <h3 class="fw-bold mb-0">Administrator Login</h3>
+        </div>
+        <p class="text-muted small mb-4">Role-based access enforced. All sign-ins are audit logged.</p>
+
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <div class="mb-3">
+            <label class="form-label fw-medium">Admin Username or Email</label>
+            <input type="text" name="identifier" class="form-control" required placeholder="Admin username or email">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-medium">Password</label>
+            <div class="input-group">
+              <input type="password" name="password" id="loginPassword" class="form-control" required placeholder="Enter admin password">
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="loginPassword"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-check mb-4">
+            <input type="checkbox" name="remember_me" id="adminRemember" class="form-check-input">
+            <label class="form-check-label small" for="adminRemember">Keep admin session active</label>
+          </div>
+          <button type="submit" class="btn rc-btn-gradient w-100 py-2">
+            <i class="fa-solid fa-lock me-2"></i>Access Admin Portal
+          </button>
+        </form>
+        {% if debug_mode %}
+        <div class="mt-4 text-center">
+          <button class="btn btn-sm rc-btn-outline" type="button" data-bs-toggle="collapse" data-bs-target="#demoAdminBox" aria-expanded="false" aria-controls="demoAdminBox">
+            <i class="fa-solid fa-key me-1 text-warning"></i>Toggle Demo Credentials
+          </button>
+          <div class="collapse mt-2 text-start" id="demoAdminBox">
+            <div class="p-3 rounded-3 border border-warning border-opacity-25 small" style="background: rgba(245,158,11,0.08);">
+              <div class="fw-semibold text-warning mb-1"><i class="fa-solid fa-shield-halved me-1"></i>Sample Administrator Login (Demo)</div>
+              <div>Username: <code>admin</code> (or <code>admin@recallcare.ai</code>)</div>
+              <div>Password: <code>Admin@12345</code></div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

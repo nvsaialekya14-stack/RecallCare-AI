@@ -1,0 +1,58 @@
+{% extends 'portal_base.html' %}
+{% block title %}Conversation History | RecallCare AI{% endblock %}
+{% block page_title %}Conversation History{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Conversation History</h4>
+    <p class="text-muted small mb-0">Resume any previous AI support thread with full memory continuity.</p>
+  </div>
+  <a href="{{ url_for('assistant.new_conversation') }}" class="btn rc-btn-gradient"><i class="fa-solid fa-plus me-2"></i>New Conversation</a>
+</div>
+
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search conversation titles or summaries..."></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_f == 'active' %}selected{% endif %}>Active</option>
+        <option value="escalated" {% if status_f == 'escalated' %}selected{% endif %}>Escalated</option>
+        <option value="resolved" {% if status_f == 'resolved' %}selected{% endif %}>Resolved</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-outline">Filter</button></div>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for conv in conversations %}
+  <div class="col-md-6">
+    <div class="rc-glass-card rc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex gap-1">
+            <span class="badge {{ 'bg-success bg-opacity-25 text-success' if conv.assistant_mode == 'general' else 'bg-primary bg-opacity-25 text-info' }}">
+              {{ 'General AI Mode' if conv.assistant_mode == 'general' else 'Customer Support' }}
+            </span>
+            <span class="badge bg-info bg-opacity-25 text-info">{{ conv.status|title }}</span>
+          </div>
+          <span class="small text-muted">{{ conv.updated_at.strftime('%b %d, %Y %H:%M') }}</span>
+        </div>
+        <h6 class="fw-bold">{{ conv.title }}</h6>
+        <p class="small text-muted">{{ conv.summary or 'No summary generated yet.' }}</p>
+      </div>
+      <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Language: {{ 'Telugu' if conv.language == 'te' else 'English' }}</span>
+        <a href="{{ url_for('assistant.chat', conversation_id=conv.id) }}" class="btn btn-sm rc-btn-gradient">Open Chat</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="rc-glass-card p-5 text-center text-muted">No conversations found. Start a new chat with RecallCare AI!</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

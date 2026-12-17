@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Contact Support | Help Centre | RecallCare AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <span class="badge bg-info bg-opacity-25 text-info px-3 py-2 rounded-pill mb-3">Direct Support</span>
+        <h1 class="h2 fw-bold mb-3">Contact Support</h1>
+        <p class="text-muted mb-4">Submit your enquiry or attach diagnostic screenshots/logs. Every submission is saved securely and routed to our support team.</p>
+        <img src="{{ url_for('static', filename='images/support_rep_headset.png') }}" alt="Customer service representative with headset" class="img-fluid rounded-4 shadow">
+      </div>
+      <div class="col-lg-7">
+        <div class="rc-glass-card p-4 p-md-5">
+          <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Name</label>
+                <input type="text" name="name" value="{{ initial_name }}" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Email</label>
+                <input type="email" name="email" value="{{ initial_email }}" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Subject</label>
+                <input type="text" name="subject" class="form-control" required placeholder="Brief summary">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Issue Category</label>
+                <select name="category" class="form-select">
+                  <option value="Technical Issues">Technical Issues</option>
+                  <option value="Product Issues">Product Issues</option>
+                  <option value="Billing Issues">Billing Issues</option>
+                  <option value="Account Issues">Account Issues</option>
+                  <option value="Delivery Issues">Delivery Issues</option>
+                  <option value="Refund Requests">Refund Requests</option>
+                  <option value="General Enquiries">General Enquiries</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-medium">Message</label>
+                <textarea name="message" rows="5" class="form-control" required placeholder="Describe your request in detail..."></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-medium">Attachment (Optional: txt, pdf, png, jpg, csv, log)</label>
+                <input type="file" name="attachment" class="form-control">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn rc-btn-gradient px-4">
+                  <i class="fa-solid fa-paper-plane me-2"></i>Submit Support Request
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

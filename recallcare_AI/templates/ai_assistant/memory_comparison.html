@@ -1,0 +1,216 @@
+{% extends 'portal_base.html' if not current_user.is_staff_member else 'admin_base.html' %}
+{% block title %}Memory Comparison Dashboard | RecallCare AI{% endblock %}
+{% block page_title %}Hindsight Memory vs RAG Comparison Dashboard{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <span class="badge bg-info bg-opacity-25 text-info mb-2"><i class="fa-solid fa-flask me-1"></i>Memory Comparison Lab</span>
+      <h4 class="fw-bold mb-1">Side-by-Side: Hindsight Memory vs RAG Impact</h4>
+      <p class="text-muted small mb-0">Run the exact same customer query across <strong>Gemini without Hindsight, with RAG</strong>, <strong>Gemini with Hindsight, without RAG</strong>, and <strong>Gemini with Hindsight and RAG</strong>.</p>
+    </div>
+    <div class="form-check form-switch fs-6">
+      <input class="form-check-input" type="checkbox" id="cmpMemoryToggle" checked>
+      <label class="form-check-label fw-semibold small" for="cmpMemoryToggle">Hindsight Memory ON/OFF</label>
+    </div>
+  </div>
+
+  <form id="comparisonForm" class="row g-2 align-items-end">
+    {% if current_user.is_staff_member %}
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Customer Context</label>
+      <select id="cmpCustomerId" class="form-select">
+        {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.display_name }} (@{{ c.username }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold">Customer Query</label>
+      <input type="text" id="cmpQuery" class="form-control" value="The same problem happened again." required placeholder="Enter customer query...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Mode</label>
+      <select id="cmpMode" class="form-select">
+        <option value="all" selected>Compare All 3 Modes</option>
+        <option value="rag_only">Gemini without Hindsight, with RAG</option>
+        <option value="hindsight_only">Gemini with Hindsight, without RAG</option>
+        <option value="hybrid">Gemini with Hindsight and RAG</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" id="cmpRunBtn" class="btn rc-btn-gradient"><i class="fa-solid fa-play me-1"></i>Run Comparison</button>
+    </div>
+  </form>
+
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <span class="small text-muted align-self-center">Demo Presets:</span>
+    <button type="button" class="btn btn-sm rc-btn-outline cmp-preset" data-q="The same problem happened again.">Session 3: "The same problem happened again."</button>
+    <button type="button" class="btn btn-sm rc-btn-outline cmp-preset" data-q="My internet connection keeps disconnecting and restarting the router failed. What should I do?">Failed Step + Alternative RAG</button>
+    <button type="button" class="btn btn-sm rc-btn-outline cmp-preset" data-q="What is your refund processing timeline and check my open ticket status?">Policy Citation + Ticket Tool</button>
+  </div>
+</div>
+
+<div id="cmpSummaryMatrix" class="d-none mb-4">
+  <div class="rc-glass-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0" data-sortable-table>
+        <thead>
+          <tr>
+            <th data-sort="str">Mode</th>
+            <th data-sort="num">Memories</th>
+            <th data-sort="num">RAG Sources</th>
+            <th data-sort="num">Failed Checks</th>
+            <th data-sort="num">Tool Actions</th>
+            <th data-sort="num">Latency</th>
+            <th>Provider</th>
+          </tr>
+        </thead>
+        <tbody id="cmpMatrixBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="cmpResultsGrid" class="row g-4">
+  <div class="col-12">
+    <div class="rc-glass-card p-5 text-center text-muted">
+      <i class="fa-solid fa-scale-balanced fs-1 text-info mb-3 d-block"></i>
+      Click <strong>Run Comparison</strong> above to execute live side-by-side comparison across all three architectures.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  document.querySelectorAll('.cmp-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('cmpQuery').value = btn.dataset.q;
+    });
+  });
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  document.getElementById('comparisonForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const grid = document.getElementById('cmpResultsGrid');
+    const btn = document.getElementById('cmpRunBtn');
+    btn.disabled = true;
+    grid.innerHTML = '<div class="col-12"><div class="rc-glass-card p-4 text-center text-info"><i class="fa-solid fa-spinner fa-spin me-2"></i>Running side-by-side comparison across ChromaDB RAG, Hindsight Memory, and Gemini...</div></div>';
+
+    const payload = {
+      query: document.getElementById('cmpQuery').value.trim(),
+      mode: document.getElementById('cmpMode').value,
+      memory_enabled: document.getElementById('cmpMemoryToggle').checked,
+    };
+    const custEl = document.getElementById('cmpCustomerId');
+    if (custEl) payload.customer_id = custEl.value;
+
+    try {
+      const resp = await fetch("{{ url_for('assistant.memory_comparison_run_api') }}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      btn.disabled = false;
+      if (!resp.ok || !data.ok) {
+        grid.innerHTML = `<div class="col-12"><div class="alert alert-danger">${esc(data.error || 'Comparison failed')}</div></div>`;
+        return;
+      }
+
+      const matrixWrap = document.getElementById('cmpSummaryMatrix');
+      const matrixBody = document.getElementById('cmpMatrixBody');
+      matrixWrap.classList.remove('d-none');
+      matrixBody.innerHTML = data.results.map(r => `
+        <tr>
+          <td class="fw-semibold small">${esc(r.label)}</td>
+          <td><span class="badge ${r.hindsight_contributed ? 'bg-info text-dark' : 'bg-secondary'}">${(r.recalled_memories || []).length}</span></td>
+          <td><span class="badge ${(r.citations || []).length ? 'bg-success' : 'bg-secondary'}">${(r.citations || []).length}</span></td>
+          <td><span class="badge ${(r.failed_solutions || []).length ? 'bg-danger' : 'bg-secondary'}">${(r.failed_solutions || []).length}</span></td>
+          <td>${(r.tool_calls || []).length}</td>
+          <td class="fw-semibold text-info">${r.latency_ms} ms</td>
+          <td><code class="small">${esc(r.provider_used)}</code></td>
+        </tr>
+      `).join('');
+
+      const colClass = data.results.length === 1 ? 'col-12' : (data.results.length === 2 ? 'col-lg-6' : 'col-lg-4');
+      grid.innerHTML = data.results.map(r => {
+        const memBadges = (r.recalled_memories || []).map(m =>
+          `<li class="mb-1"><strong>${esc(m.category)}:</strong> ${esc((m.content || '').slice(0, 120))}</li>`
+        ).join('') || '<li class="text-muted">None (Hindsight disabled or empty)</li>';
+
+        const citeBadges = (r.citations || []).map(c =>
+          `<span class="badge bg-success bg-opacity-20 text-success me-1 mb-1">${esc(c.title)} (${Math.round((c.similarity || 0)*100)}%)</span>`
+        ).join('') || '<span class="text-muted small">None</span>';
+
+        const failedBadges = (r.failed_solutions || []).map(f =>
+          `<span class="badge bg-danger bg-opacity-20 text-danger me-1">${esc(f.title)}</span>`
+        ).join('') || '<span class="text-muted small">None flagged</span>';
+
+        const toolList = (r.tool_calls || []).map(t =>
+          `<li><code>${esc(t.tool)}</code> (${esc(t.status)}): ${esc(t.summary)}</li>`
+        ).join('') || '<li class="text-muted">None</li>';
+
+        const badgeColor = r.mode_key === 'hybrid' ? 'bg-success' : (r.mode_key === 'hindsight_only' ? 'bg-primary' : 'bg-secondary');
+        const renderedReply = window.rcRenderMarkdown ? window.rcRenderMarkdown(r.reply) : esc(r.reply);
+
+        return `
+          <div class="${colClass}">
+            <div class="rc-glass-card rc-card-hover p-4 h-100 d-flex flex-column gap-3 ${r.mode_key === 'hybrid' ? 'border-info' : ''}">
+              <div class="d-flex justify-content-between align-items-start gap-2 border-bottom pb-2">
+                <div>
+                  <span class="badge ${badgeColor} mb-1">${esc(r.label)}</span>
+                  <div class="small text-muted">${esc(r.provider_used)} &bull; ${r.latency_ms}ms</div>
+                </div>
+                <span class="badge ${r.hindsight_contributed ? 'bg-info text-dark' : 'bg-secondary'}">
+                  ${r.hindsight_contributed ? 'Hindsight Active' : 'Memory Off / 0'}
+                </span>
+              </div>
+
+              <div>
+                <div class="small fw-bold text-info mb-1">Agent Response</div>
+                <div class="p-3 rounded-3 border small rc-markdown" style="background: var(--rc-surface); max-height: 250px; overflow-y: auto;">${renderedReply}</div>
+              </div>
+
+              <div class="small">
+                <div class="fw-bold mb-1"><i class="fa-solid fa-brain text-info me-1"></i>Retrieved Memories (${(r.recalled_memories || []).length})</div>
+                <div class="text-muted mb-1" style="font-size:0.75rem;">Status: ${esc(r.memory_status)}</div>
+                <ul class="ps-3 mb-0" style="font-size:0.78rem;">${memBadges}</ul>
+              </div>
+
+              <div class="small">
+                <div class="fw-bold mb-1"><i class="fa-solid fa-book-bookmark text-success me-1"></i>RAG Citations (${(r.citations || []).length})</div>
+                <div>${citeBadges}</div>
+              </div>
+
+              <div class="small">
+                <div class="fw-bold mb-1"><i class="fa-solid fa-ban text-danger me-1"></i>Previously Failed Solutions</div>
+                <div>${failedBadges}</div>
+              </div>
+
+              <div class="small">
+                <div class="fw-bold mb-1"><i class="fa-solid fa-wrench text-warning me-1"></i>Tool Execution Events</div>
+                <ul class="ps-3 mb-0" style="font-size:0.75rem;">${toolList}</ul>
+              </div>
+
+              <div class="mt-auto pt-2 border-top text-muted" style="font-size:0.74rem;">
+                <strong>Decision Summary:</strong> ${esc(r.decision_summary)}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (err) {
+      btn.disabled = false;
+      grid.innerHTML = '<div class="col-12"><div class="alert alert-danger">Network error during comparison.</div></div>';
+    }
+  });
+})();
+</script>
+{% endblock %}

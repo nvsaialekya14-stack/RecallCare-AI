@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% block title %}How RecallCare AI Works — Interactive System Architecture{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:780px;">
+      <span class="badge bg-info bg-opacity-20 text-info px-3 py-2 rounded-pill mb-2">
+        <i class="fa-solid fa-diagram-project me-1"></i>Complete Interactive System Architecture
+      </span>
+      <h1 class="fw-bold mb-2">How <span class="rc-gradient-text-anim">RecallCare AI</span> Thinks, Remembers &amp; Evolves</h1>
+      <p class="text-muted">Click any component below to inspect inputs, processing steps, outputs, technology, and live integration status, or run the live pipeline.</p>
+    </div>
+
+    <!-- Connected Full Architecture Graph -->
+    <div class="mx-auto mb-4" style="max-width:1020px;">
+      <div class="rc-pipe-stage" data-arch-key="query">
+        <div class="d-flex justify-content-between align-items-center">
+          <div><strong class="text-info">1. Customer Query &amp; Intent Detection</strong> <span class="text-muted small">&mdash; English / Telugu query + attachment + scrubbing</span></div>
+          <span class="badge bg-secondary bg-opacity-25 text-body">Click to inspect</span>
+        </div>
+      </div>
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-arrow-down rc-arch-connector"></i></div>
+
+      <div class="rc-pipe-stage" data-arch-key="flask">
+        <div class="d-flex justify-content-between align-items-center">
+          <div><strong class="text-primary">2. Flask Application Controller &amp; Auth Isolation</strong> <span class="text-muted small">&mdash; CSRF, Flask-Login, rate limiting &amp; per-customer bank mapping</span></div>
+          <span class="badge bg-success">Active</span>
+        </div>
+      </div>
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-arrow-down rc-arch-connector"></i></div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="rc-pipe-stage rag-cyan h-100" data-arch-key="rag">
+            <div class="small fw-bold text-info mb-1">3A. ChromaDB RAG Retrieval</div>
+            <div class="small text-muted">Multilingual Sentence Transformers, policies, manuals &amp; Help Centre chunks.</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="rc-pipe-stage hs-prominent h-100" data-arch-key="hindsight">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="small fw-bold" style="color:#C4B5FD;">3B. Hindsight Persistent Memory</div>
+              <span class="rc-memory-pulse-dot"></span>
+            </div>
+            <div class="small text-muted">Retain, Recall &amp; Reflect across login sessions + hs-rerank-1 inference + failed solution tracking.</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="rc-pipe-stage h-100" data-arch-key="tools">
+            <div class="small fw-bold text-warning mb-1">3C. 10 Pydantic Agent Tools</div>
+            <div class="small text-muted">Ticket lookup/creation, recurring checks, human escalation &amp; ToolExecutionLog.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-code-merge rc-arch-connector"></i></div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="rc-pipe-stage h-100" data-arch-key="fusion">
+            <div class="small fw-bold text-info mb-1">4. Context Fusion &amp; Prompt Safety</div>
+            <div class="small text-muted">Combines query, RAG citations, Hindsight memories &amp; failed-step guards safely.</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="rc-pipe-stage h-100" data-arch-key="gemini">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="small fw-bold text-info">5. Intelligent AI Agent</div>
+              <span class="badge bg-info bg-opacity-20 text-info" style="font-size:0.68rem;">{{ active_provider|upper }} ({{ active_model }})</span>
+            </div>
+            <div class="small text-muted">Generates personalized reply with functional Gemini &harr; Groq switching &amp; citation validation.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-arrow-down rc-arch-connector"></i></div>
+
+      <div class="row g-3">
+        <div class="col-md-4"><div class="rc-pipe-stage h-100" data-arch-key="response"><div class="small fw-bold text-success mb-1">6. Personalized Response &amp; Actions</div><div class="small text-muted">Reply, authorized tickets &amp; escalations.</div></div></div>
+        <div class="col-md-4"><div class="rc-pipe-stage h-100" data-arch-key="feedback"><div class="small fw-bold text-warning mb-1">7. Customer Feedback</div><div class="small text-muted">"Yes, it worked" / "No, still facing issue".</div></div></div>
+        <div class="col-md-4"><div class="rc-pipe-stage h-100" data-arch-key="retain"><div class="small fw-bold text-primary mb-1">8. Memory Update &amp; SQLite</div><div class="small text-muted">Hindsight Retain loop &rarr; future adaptation.</div></div></div>
+      </div>
+    </div>
+
+    <!-- Live Pipeline Execution Panel -->
+    <div class="rc-glass-card p-4 mx-auto" style="max-width:1020px;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-bolt text-info me-2"></i>Watch Pipeline in Action</h5>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="archPreviewBtn" class="btn btn-sm rc-btn-outline"><i class="fa-solid fa-eye me-1"></i>Architecture Preview</button>
+          <button type="button" id="archLiveRunBtn" class="btn btn-sm rc-btn-gradient"><i class="fa-solid fa-play me-1"></i>Live Backend Execution</button>
+          <a href="{{ url_for('public.demo_mode') }}" class="btn btn-sm btn-outline-info">Full 10-Step Demo &rarr;</a>
+        </div>
+      </div>
+      <div id="archExecOutput" class="small text-muted">
+        Click any node above to inspect its full specification, or click <strong>Live Backend Execution</strong> to trace real API calls on <code>@demo_customer</code>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Detailed Node Modal -->
+<div class="modal fade" id="archFullModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span class="badge bg-info bg-opacity-25 text-info mb-1" id="mTech">Technology</span>
+          <h5 class="modal-title fw-bold" id="mTitle">Component</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body small">
+        <p id="mPurpose" class="mb-3"></p>
+        <div class="row g-3">
+          <div class="col-md-4"><div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100"><strong class="text-info d-block mb-1">Input Data</strong><span id="mInput" class="text-muted"></span></div></div>
+          <div class="col-md-4"><div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100"><strong class="text-primary d-block mb-1">Processing Steps</strong><span id="mProcess" class="text-muted"></span></div></div>
+          <div class="col-md-4"><div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100"><strong class="text-success d-block mb-1">Output Data</strong><span id="mOutput" class="text-muted"></span></div></div>
+        </div>
+        <div class="mt-3 p-2 px-3 rounded-3 border border-secondary border-opacity-25 d-flex justify-content-between">
+          <strong>Integration Status:</strong>
+          <span id="mStatus" class="badge bg-success"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+  const specs = {
+    query: { title: '1. Customer Query & Intent Detection', tech: 'Flask + NLP Classifier', purpose: 'Accepts English or Telugu queries, voice dictation, and attachments while classifying support intent & estimated sentiment.', input: 'User text, file attachment, language selector.', process: 'Sensitive pattern redaction + intent/sentiment classification.', output: 'Sanitized message, intent label, sentiment score.', status: 'Active' },
+    flask: { title: '2. Flask Application Controller', tech: 'Python Flask + Flask-Login + Flask-WTF', purpose: 'Enforces session authentication, CSRF protection, rate limiting, and strict customer bank ownership.', input: 'Authenticated HTTP session + request payload.', process: 'Role verification, rate-limit check, bank ID resolution.', output: 'Authorized orchestration context.', status: 'Active (routes/assistant.py)' },
+    rag: { title: '3A. RAG Knowledge Retrieval', tech: 'ChromaDB + Sentence Transformers + LangChain', purpose: 'Semantic search over admin-uploaded PDF, DOCX, TXT, and CSV company documents.', input: 'Sanitized query + customer role filter.', process: 'Multilingual embedding lookup + role-based filtering.', output: 'Top grounded excerpts & source citation metadata.', status: 'Active (chroma_db)' },
+    hindsight: { title: '3B. Hindsight Persistent Memory', tech: 'Hindsight SDK + hs-rerank-1 Inference', purpose: 'Retains, recalls, and reflects over isolated customer experiences across separate login sessions.', input: 'Isolated bank ID + customer query + prior outcomes.', process: 'Recall + Hindsight Inference reranking + failed-solution filtering.', output: 'Prior complaints, preferences & failed steps to skip.', status: '{{ "Inference Live (hs-rerank-1)" if hindsight_inference_configured else "Isolated Local Bank Active" }}' },
+    tools: { title: '3C. Agent Tools Registry', tech: 'Pydantic v2 + SQLAlchemy ToolExecutionLog', purpose: 'Provides 10 schema-validated tools with authorization checks and audit logging.', input: 'Tool name + JSON arguments.', process: 'Pydantic validation, customer scoping & SQLite execution.', output: 'Structured tool response & ToolExecutionLog row.', status: 'Active (10 Tools Registered)' },
+    fusion: { title: '4. Context Fusion', tech: 'LangChain RunnableParallel + Prompt Sanitizer', purpose: 'Merges RAG documents, Hindsight memories, and failed steps safely into one prompt.', input: 'Stage 3A chunks + Stage 3B memories.', process: 'Prompt-injection wrapping of untrusted external text.', output: 'Unified grounded system context.', status: 'Active' },
+    gemini: { title: '5. Intelligent AI Agent', tech: '{{ active_provider|upper }} ({{ active_model }})', purpose: 'Runs primary Gemini or switched Groq LLM with tool calling and citation validation.', input: 'Fused context + tool declarations.', process: 'Provider routing (Gemini <-> Groq) + response generation.', output: 'Personalized Markdown response.', status: '{{ "Gemini Connected" if gemini_configured else "Demo" }}{{ " / Groq Connected" if groq_configured else "" }}' },
+    response: { title: '6. Personalized Response & Actions', tech: 'Chat UI + SupportTicket Engine', purpose: 'Renders citations separately from customer memories and confirms any created ticket or escalation.', input: 'Validated agent output & tool results.', process: 'Markdown rendering + separate source/memory cards.', output: 'Customer-facing answer & ticket ID.', status: 'Active' },
+    feedback: { title: '7. Customer Feedback', tech: 'Solution Outcome API', purpose: 'Distinguishes suggested fixes from customer-confirmed outcomes ("Yes, it worked" / "No, still facing issue").', input: 'Customer click + attempt ID.', process: 'Updates SolutionAttempt.confirmed_by_customer & priority.', output: 'Confirmed outcome status.', status: 'Active' },
+    retain: { title: '8. Memory Update & SQLite Storage', tech: 'Hindsight Retain + SQLite3', purpose: 'Persists outcomes and telemetry so future visits improve via memory without LLM retraining.', input: 'Sanitized interaction & confirmed outcome.', process: 'Writes MemoryReference + Message + Evaluation metrics.', output: 'Updated persistent memory bank.', status: 'Active' }
+  };
+
+  document.querySelectorAll('.rc-pipe-stage').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = specs[el.dataset.archKey];
+      if (!d) return;
+      document.getElementById('mTitle').textContent = d.title;
+      document.getElementById('mTech').textContent = d.tech;
+      document.getElementById('mPurpose').textContent = d.purpose;
+      document.getElementById('mInput').textContent = d.input;
+      document.getElementById('mProcess').textContent = d.process;
+      document.getElementById('mOutput').textContent = d.output;
+      document.getElementById('mStatus').textContent = d.status;
+      new bootstrap.Modal(document.getElementById('archFullModal')).show();
+    });
+  });
+
+  document.getElementById('archPreviewBtn').addEventListener('click', () => {
+    const cards = Array.from(document.querySelectorAll('.rc-pipe-stage'));
+    let i = 0;
+    const out = document.getElementById('archExecOutput');
+    out.innerHTML = '<span class="text-info fw-semibold">Running educational sequential highlight...</span>';
+    const t = setInterval(() => {
+      cards.forEach(c => c.classList.remove('active-highlight'));
+      if (i >= cards.length) { clearInterval(t); return; }
+      cards[i].classList.add('active-highlight');
+      const k = cards[i].dataset.archKey;
+      if (specs[k]) out.textContent = `${specs[k].title}: ${specs[k].purpose}`;
+      i++;
+    }, 750);
+  });
+
+  document.getElementById('archLiveRunBtn').addEventListener('click', async () => {
+    const out = document.getElementById('archExecOutput');
+    out.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2 text-info"></i>Running real backend execution...';
+    const resp = await fetch("{{ url_for('public.demo_live_pipeline') }}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+      body: JSON.stringify({ query: 'My internet connection is disconnecting again.' })
+    });
+    const data = await resp.json();
+    if (!data.ok) { out.innerHTML = `<div class="alert alert-danger">${esc(data.error)}</div>`; return; }
+    out.innerHTML = `<div class="fw-bold text-success mb-2">Live Execution Completed (${esc(data.provider_used)} • ${data.total_latency_ms}ms)</div>` +
+      data.events.map(e => `<div class="py-1 border-bottom border-secondary border-opacity-25 d-flex justify-content-between"><span><strong>${esc(e.stage)}</strong> — ${esc(e.detail)}</span><span class="text-info">${e.duration_ms}ms</span></div>`).join('');
+  });
+})();
+</script>
+{% endblock %}

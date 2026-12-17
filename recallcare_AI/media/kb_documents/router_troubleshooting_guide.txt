@@ -1,0 +1,12 @@
+RecallCare Broadband & Wi-Fi Disconnection Troubleshooting Guide (FiberMax RG-8820AX Manual)
+
+Level 1 - Initial Connectivity Checks:
+1. Power cycle the RG-8820AX router and ONT for 30 seconds and verify all coaxial or fiber patch cables are firmly seated.
+2. Confirm whether the WAN/PON status LED remains solid green (blinking red indicates optical signal loss).
+
+Level 2 - Escalated Diagnostics (When Router Restart Fails):
+If restarting the router does not resolve recurring disconnections, do NOT repeat basic power cycling. Instead:
+1. Check upstream Signal-to-Noise Ratio (SNR) and optical receive power (-14 dBm to -25 dBm target, SNR >= 12 dB) on the gateway diagnostics page.
+2. Test connectivity directly over a wired Cat6 Ethernet cable to isolate Wi-Fi channel interference.
+3. Verify RG-8820AX firmware is v3.4.2+ and run a 60-second packet-loss test.
+4. If optical power is below -27 dBm or drops persist across Ethernet, escalate to Network Technical Support for a field splitter and wall-jack inspection.

@@ -1,0 +1,66 @@
+{% extends 'admin_base.html' %}
+{% block title %}Help Articles | Admin Portal{% endblock %}
+{% block page_title %}Help Articles Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">Create Help Article</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <input type="hidden" name="action" value="create_article">
+        <div class="mb-2"><label class="form-label small fw-semibold">Title</label><input type="text" name="title" class="form-control" required></div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Category</label>
+          <select name="category" class="form-select">
+            {% for cat in category_choices %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2"><label class="form-label small fw-semibold">Summary</label><textarea name="summary" rows="2" class="form-control" required></textarea></div>
+        <div class="mb-2"><label class="form-label small fw-semibold">Content</label><textarea name="content" rows="4" class="form-control" required></textarea></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Steps (one per line)</label><textarea name="steps" rows="3" class="form-control"></textarea></div>
+        <div class="form-check mb-3">
+          <input type="checkbox" name="is_published" class="form-check-input" id="pubCheck" checked>
+          <label class="form-check-label small" for="pubCheck">Publish immediately</label>
+        </div>
+        <button type="submit" class="btn rc-btn-gradient w-100">Publish Article</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">Existing Articles ({{ articles|length }})</h5>
+      {% for art in articles %}
+        <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <span class="badge bg-info bg-opacity-25 text-info">{{ art.category }}</span>
+              {% if art.is_published %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-secondary">Draft</span>{% endif %}
+              <h6 class="fw-bold mt-1 mb-1">{{ art.title }}</h6>
+              <p class="small text-muted mb-1">{{ art.summary|truncate(100) }}</p>
+            </div>
+            <div class="d-flex gap-1">
+              <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                <input type="hidden" name="action" value="toggle_publish">
+                <input type="hidden" name="article_id" value="{{ art.id }}">
+                <button type="submit" class="btn btn-sm rc-btn-outline">{{ 'Unpublish' if art.is_published else 'Publish' }}</button>
+              </form>
+              <form method="post" onsubmit="return confirm('Delete this article?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                <input type="hidden" name="action" value="delete_article">
+                <input type="hidden" name="article_id" value="{{ art.id }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No help articles yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

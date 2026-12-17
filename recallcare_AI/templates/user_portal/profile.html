@@ -1,0 +1,40 @@
+{% extends 'portal_base.html' %}
+{% block title %}My Profile | RecallCare AI{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">Profile Information</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label fw-medium">Full Name</label><input type="text" name="full_name" value="{{ current_user.full_name }}" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label fw-medium">Email</label><input type="email" name="email" value="{{ current_user.email }}" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label fw-medium">Phone Number</label><input type="text" name="phone_number" value="{{ current_user.phone_number }}" class="form-control"></div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Preferred Language</label>
+            <select name="preferred_language" class="form-select">
+              <option value="en" {% if profile.preferred_language == 'en' %}selected{% endif %}>English</option>
+              <option value="te" {% if profile.preferred_language == 'te' %}selected{% endif %}>Telugu (తెలుగు)</option>
+            </select>
+          </div>
+          <div class="col-md-12"><label class="form-label fw-medium">Company / Organization</label><input type="text" name="company_name" value="{{ profile.company_name }}" class="form-control"></div>
+          <div class="col-12"><label class="form-label fw-medium">Bio / Support Notes</label><textarea name="bio" rows="3" class="form-control">{{ profile.bio }}</textarea></div>
+          <div class="col-12"><button type="submit" class="btn rc-btn-gradient">Save Profile</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4">
+      <h6 class="fw-bold mb-2">Account &amp; Memory Identity</h6>
+      <p class="small text-muted mb-2"><strong>Username:</strong> {{ current_user.username }}</p>
+      <p class="small text-muted mb-2"><strong>Role:</strong> {{ current_user.get_role_display() }}</p>
+      <p class="small text-muted mb-3"><strong>Hindsight Bank ID:</strong> <code>{{ profile.hindsight_bank_id }}</code></p>
+      <a href="{{ url_for('public.change_password') }}" class="btn btn-sm rc-btn-outline w-100">Change Password</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

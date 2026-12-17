@@ -1,0 +1,21 @@
+{% extends 'admin_base.html' %}
+{% block title %}Reports &amp; Exports | Admin Portal{% endblock %}
+{% block page_title %}Reports &amp; Data Exports{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-md-4"><div class="rc-glass-card p-4"><div class="small text-muted">Total Support Tickets</div><h3 class="fw-bold mb-0">{{ tickets_count }}</h3></div></div>
+  <div class="col-md-4"><div class="rc-glass-card p-4"><div class="small text-muted">Resolved / Closed Tickets</div><h3 class="fw-bold mb-0 text-success">{{ resolved_count }}</h3></div></div>
+  <div class="col-md-4"><div class="rc-glass-card p-4"><div class="small text-muted">Recurring Complaints</div><h3 class="fw-bold mb-0 text-warning">{{ recurring_count }}</h3></div></div>
+</div>
+
+<div class="rc-glass-card p-4 p-md-5">
+  <h4 class="fw-bold mb-2">Export Authorized Support Reports</h4>
+  <p class="text-muted small mb-4">Download complaint reports, customer support analytics, and resolution history in your preferred format.</p>
+  <div class="d-flex flex-wrap gap-3">
+    <a href="{{ url_for('admin_bp.export_report', fmt='pdf') }}" class="btn rc-btn-gradient px-4"><i class="fa-solid fa-file-pdf me-2"></i>Export PDF Report</a>
+    <a href="{{ url_for('admin_bp.export_report', fmt='excel') }}" class="btn btn-success px-4 rounded-3"><i class="fa-solid fa-file-excel me-2"></i>Export Excel (.xlsx)</a>
+    <a href="{{ url_for('admin_bp.export_report', fmt='csv') }}" class="btn rc-btn-outline px-4"><i class="fa-solid fa-file-csv me-2"></i>Export CSV</a>
+  </div>
+</div>
+{% endblock %}

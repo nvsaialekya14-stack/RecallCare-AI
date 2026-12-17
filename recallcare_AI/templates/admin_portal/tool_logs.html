@@ -1,0 +1,60 @@
+{% extends 'admin_base.html' %}
+{% block title %}Agent Tool Execution Logs | Admin Portal{% endblock %}
+{% block page_title %}Agent Tool Execution Logs{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">Total Tool Calls</div><h3 class="fw-bold mb-0">{{ total_count }}</h3></div><span class="rc-icon-pill-sm"><i class="fa-solid fa-wrench"></i></span></div></div></div>
+  <div class="col-md-4"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">Successful Executions</div><h3 class="fw-bold mb-0 text-success">{{ success_count }}</h3></div><span class="rc-icon-pill-sm text-success"><i class="fa-solid fa-circle-check"></i></span></div></div></div>
+  <div class="col-md-4"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">Success Rate</div><h3 class="fw-bold mb-0 text-info">{{ ((success_count / total_count) * 100)|round(1) if total_count else 100.0 }}%</h3></div><span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-gauge"></i></span></div></div></div>
+</div>
+
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2">
+    <div class="col-md-5">
+      <select name="tool" class="form-select">
+        <option value="">All Authorized Tools</option>
+        {% for n in all_names %}<option value="{{ n }}" {% if tool_filter == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="success" {% if status_filter == 'success' %}selected{% endif %}>Success</option>
+        <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+        <option value="unauthorized" {% if status_filter == 'unauthorized' %}selected{% endif %}>Unauthorized</option>
+        <option value="malformed" {% if status_filter == 'malformed' %}selected{% endif %}>Malformed</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-gradient">Filter</button></div>
+  </form>
+</div>
+
+<div class="rc-glass-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" data-sortable-table>
+      <thead><tr><th data-sort="str">Tool</th><th data-sort="str">User</th><th data-sort="str">Status</th><th>Result Summary</th><th data-sort="num">Latency</th><th data-sort="str">Timestamp</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td><code class="text-info">{{ log.tool_name }}</code></td>
+          <td class="small">{{ log.user.display_name if log.user else 'System' }}</td>
+          <td><span class="badge {{ 'bg-success' if log.status == 'success' else ('bg-warning text-dark' if log.status == 'malformed' else 'bg-danger') }}">{{ log.status|title }}</span></td>
+          <td class="small">
+            <div>{{ log.result_summary|truncate(95) }}</div>
+            {% if log.arguments_json %}
+              <button class="btn btn-link btn-sm p-0 text-info text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#tlArgs{{ log.id }}" style="font-size:0.72rem;">Details</button>
+              <div class="collapse mt-1" id="tlArgs{{ log.id }}"><code class="small text-muted">{{ log.arguments_json }}</code></div>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ log.latency_ms }} ms</td>
+          <td class="small text-muted">{{ log.created_at.strftime('%b %d, %H:%M:%S') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No tool executions logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

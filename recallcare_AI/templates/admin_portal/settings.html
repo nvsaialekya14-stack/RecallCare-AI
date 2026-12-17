@@ -1,0 +1,79 @@
+{% extends 'admin_base.html' %}
+{% block title %}System Settings | Admin Portal{% endblock %}
+{% block page_title %}System Settings &amp; Audit Logs{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="rc-glass-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">AI, RAG &amp; Hindsight Configuration</h5>
+      <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-3 small">
+        <div><strong>Gemini LLM API Key (.env):</strong> {% if llm_api_key_set %}<span class="text-success">Configured</span>{% else %}<span class="text-warning">Missing (Demo Mode Active)</span>{% endif %}</div>
+        <div><strong>Sentence Transformer Model:</strong> <span class="text-info">{{ embedding_model_name }}</span></div>
+        <div><strong>Hindsight API Key (.env):</strong> {% if hindsight_api_key_set %}<span class="text-success">Configured</span>{% else %}<span class="text-muted">Not set (local/unauthenticated or fallback)</span>{% endif %}</div>
+        <div><strong>SMTP Email (.env):</strong> {% if smtp_configured %}<span class="text-success">Configured</span>{% else %}<span class="text-muted">Console / Dev</span>{% endif %}</div>
+      </div>
+
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Active Primary LLM Provider</label>
+          <select name="llm_provider" class="form-select">
+            <option value="gemini" {% if cfg.llm_provider == 'gemini' %}selected{% endif %}>Google Gemini (Primary)</option>
+            <option value="groq" {% if cfg.llm_provider == 'groq' %}selected{% endif %}>Groq ({{ cfg.groq_model }})</option>
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-semibold">LLM Model (Gemini Primary)</label><input type="text" name="llm_model" value="{{ cfg.llm_model }}" class="form-control"></div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Gemini API Key (leave blank to keep existing)</label>
+          <input type="password" name="llm_api_key" class="form-control" placeholder="Paste Gemini API key" autocomplete="off">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6"><label class="form-label small fw-semibold">Optional Groq Fallback Model</label><input type="text" name="groq_model" value="{{ cfg.groq_model }}" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Optional Groq API Key</label><input type="password" name="groq_api_key" class="form-control" placeholder="gsk_..." autocomplete="off"></div>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input type="checkbox" name="enable_groq_fallback" class="form-check-input" id="groqSwitch" {% if cfg.enable_groq_fallback %}checked{% endif %}>
+          <label class="form-check-label small" for="groqSwitch">Enable Groq Fallback when Primary Gemini fails</label>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Hindsight Base URL</label><input type="text" name="hindsight_base_url" value="{{ cfg.hindsight_base_url }}" class="form-control"></div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Hindsight API Key (optional)</label>
+          <input type="password" name="hindsight_api_key" class="form-control" placeholder="Optional Hindsight Cloud API key" autocomplete="off">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-4"><label class="form-label small fw-semibold">RAG Top-K</label><input type="number" name="rag_top_k" value="{{ cfg.rag_top_k }}" class="form-control"></div>
+          <div class="col-4"><label class="form-label small fw-semibold">Min Similarity</label><input type="number" step="0.05" name="rag_min_similarity" value="{{ cfg.rag_min_similarity }}" class="form-control"></div>
+          <div class="col-4"><label class="form-label small fw-semibold">Rate Limit/min</label><input type="number" name="rate_limit_per_minute" value="{{ cfg.rate_limit_per_minute }}" class="form-control"></div>
+        </div>
+        <div class="form-check form-switch mb-2">
+          <input type="checkbox" name="hindsight_enabled" class="form-check-input" id="hsEnabled" {% if cfg.hindsight_enabled %}checked{% endif %}>
+          <label class="form-check-label small" for="hsEnabled">Enable Hindsight Integration</label>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input type="checkbox" name="auto_categorize_complaints" class="form-check-input" id="autoCat" {% if cfg.auto_categorize_complaints %}checked{% endif %}>
+          <label class="form-check-label small" for="autoCat">Auto-Categorize &amp; Detect Recurring Complaints</label>
+        </div>
+        <button type="submit" class="btn rc-btn-gradient">Save System Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">Security &amp; Activity Audit Log</h5>
+      <div style="max-height:520px;overflow-y:auto;">
+        {% for a in audits %}
+          <div class="border-bottom border-secondary border-opacity-25 py-2 small">
+            <div class="fw-semibold">{{ a.action }}</div>
+            <div class="text-muted">Actor: {{ a.actor.username if a.actor else 'System' }} &bull; Target: {{ a.target_type }} {{ a.target_id }}</div>
+            <div class="text-muted" style="font-size:0.74rem;">{{ a.details }} &bull; {{ a.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No audit logs recorded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

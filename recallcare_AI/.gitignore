@@ -1,0 +1,17 @@
+
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+*.db
+*.db-shm
+*.db-wal
+
+chroma_db/
+uploads/

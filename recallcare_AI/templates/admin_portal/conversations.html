@@ -1,0 +1,43 @@
+{% extends 'admin_base.html' %}
+{% block title %}Manage Conversations | Admin Portal{% endblock %}
+{% block page_title %}Manage Conversations{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search customer, title, or AI summary..."></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_f == 'active' %}selected{% endif %}>Active</option>
+        <option value="escalated" {% if status_f == 'escalated' %}selected{% endif %}>Escalated</option>
+        <option value="resolved" {% if status_f == 'resolved' %}selected{% endif %}>Resolved</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-gradient">Filter</button></div>
+  </form>
+</div>
+
+<div class="rc-glass-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Title</th><th>Customer</th><th>AI Summary</th><th>Status</th><th>Assigned Staff</th><th>Updated</th><th></th></tr></thead>
+      <tbody>
+        {% for conv in conversations %}
+        <tr>
+          <td class="fw-semibold">{{ conv.title|truncate(42) }}</td>
+          <td>{{ conv.customer.display_name }}</td>
+          <td class="small text-muted">{{ (conv.summary or '-')|truncate(70) }}</td>
+          <td><span class="badge {{ 'bg-danger' if conv.status == 'escalated' else 'bg-info bg-opacity-25 text-info' }}">{{ conv.status|title }}</span></td>
+          <td class="small">{{ conv.assigned_agent.display_name if conv.assigned_agent else 'Unassigned' }}</td>
+          <td class="small text-muted">{{ conv.updated_at.strftime('%b %d, %H:%M') }}</td>
+          <td><a href="{{ url_for('admin_bp.conversation_detail', conversation_id=conv.id) }}" class="btn btn-sm rc-btn-outline">Review</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No conversations found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

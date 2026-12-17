@@ -1,0 +1,55 @@
+{% extends 'portal_base.html' %}
+{% block title %}Raise Support Ticket | RecallCare AI{% endblock %}
+{% block page_title %}Raise Support Ticket{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="rc-glass-card p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="rc-icon-pill"><i class="fa-solid fa-ticket"></i></div>
+        <div>
+          <h4 class="fw-bold mb-0">Raise a New Support Ticket</h4>
+          <p class="text-muted small mb-0">RecallCare AI automatically categorizes issues, suggests priority, and checks for recurring complaints.</p>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <div class="mb-3">
+          <label class="form-label fw-medium">Complaint Title</label>
+          <input type="text" name="title" class="form-control" required placeholder="Brief summary of your issue">
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Category</label>
+            <select name="category" class="form-select">
+              <option value="AUTO">Auto-Detect with RecallCare AI</option>
+              {% for c in category_choices %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Priority</label>
+            <select name="priority" class="form-select">
+              <option value="AUTO">Auto-Suggest Priority</option>
+              {% for p in priority_choices %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Complaint Description</label>
+          <textarea name="description" rows="5" class="form-control" required placeholder="Describe what happened, any error messages, and steps already attempted..."></textarea>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-medium">Attachment (Optional, max 5MB)</label>
+          <input type="file" name="attachment" class="form-control">
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn rc-btn-gradient px-4"><i class="fa-solid fa-paper-plane me-2"></i>Submit Support Ticket</button>
+          <a href="{{ url_for('customer.complaints') }}" class="btn rc-btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

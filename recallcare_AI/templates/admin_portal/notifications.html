@@ -1,0 +1,27 @@
+{% extends 'admin_base.html' %}
+{% block title %}Admin Notifications | Admin Portal{% endblock %}
+{% block page_title %}Administrator Notifications{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">System &amp; Escalation Notifications</h4>
+  <form method="post" action="{{ url_for('customer.mark_all_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+    <button type="submit" class="btn btn-sm rc-btn-outline">Mark All Read</button>
+  </form>
+</div>
+<div class="rc-glass-card p-3">
+  {% for n in notifications %}
+    <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="fw-bold">{{ n.title }} {% if not n.is_read %}<span class="badge bg-info text-dark">New</span>{% endif %}</div>
+        <div class="small text-muted">{{ n.message }}</div>
+        <div class="text-muted" style="font-size:0.74rem;">{{ n.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+      </div>
+      {% if n.link %}<a href="{{ n.link }}" class="btn btn-sm rc-btn-outline">Inspect</a>{% endif %}
+    </div>
+  {% else %}
+    <p class="text-center text-muted py-4 mb-0">No notifications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

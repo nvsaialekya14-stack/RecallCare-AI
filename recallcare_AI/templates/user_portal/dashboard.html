@@ -1,0 +1,174 @@
+{% extends 'portal_base.html' %}
+{% block title %}Dashboard | RecallCare AI{% endblock %}
+{% block page_title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-4 mb-4 rc-gradient-bg text-light">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-8">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge bg-info bg-opacity-25 text-info">Hindsight Bank: {{ customer_profile.hindsight_bank_id }}</span>
+        <span class="badge bg-success bg-opacity-25 text-success">RAG Knowledge Docs: {{ indexed_docs_count }} Indexed</span>
+      </div>
+      <h2 class="fw-bold mb-1">Welcome back, {{ current_user.display_name }}!</h2>
+      <p class="opacity-75 mb-3">RecallCare AI remembers {{ active_memories_count }} context item(s) and searches {{ indexed_docs_count }} verified business knowledge document(s) in real time.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('assistant.chat') }}" class="btn rc-btn-gradient"><i class="fa-solid fa-robot me-2"></i>Talk to AI Assistant</a>
+        <a href="{{ url_for('customer.raise_ticket') }}" class="btn btn-outline-light"><i class="fa-solid fa-ticket me-2"></i>Raise Support Ticket</a>
+        <a href="{{ url_for('assistant.memory_centre') }}" class="btn btn-outline-info"><i class="fa-solid fa-brain me-2"></i>Memory Centre</a>
+      </div>
+    </div>
+    <div class="col-lg-4 text-end d-none d-lg-block">
+      <img src="{{ url_for('static', filename='images/human_ai_collab.png') }}" alt="Human and AI collaboration" class="img-fluid rounded-4" style="max-height:150px;">
+    </div>
+  </div>
+</div>
+
+{% if recurring_alerts_count > 0 %}
+<div class="alert alert-warning border-0 rounded-4 shadow-sm d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <i class="fa-solid fa-rotate me-2"></i>
+    <strong>Recurring Issue Detected:</strong> You have {{ recurring_alerts_count }} active recurring complaint(s). RecallCare AI has flagged your prior troubleshooting attempts to prioritize resolution.
+  </div>
+  <a href="{{ url_for('customer.complaints') }}" class="btn btn-sm btn-warning fw-semibold">View Complaints</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="rc-glass-card rc-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div><div class="text-muted small">Total Conversations</div><h3 class="fw-bold mb-0" data-counter="{{ total_conversations }}">{{ total_conversations }}</h3></div>
+        <div class="rc-icon-pill"><i class="fa-solid fa-comments"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="rc-glass-card rc-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div><div class="text-muted small">Active Complaints</div><h3 class="fw-bold mb-0 text-warning" data-counter="{{ active_complaints }}">{{ active_complaints }}</h3></div>
+        <div class="rc-icon-pill text-warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="rc-glass-card rc-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div><div class="text-muted small">Resolved Complaints</div><h3 class="fw-bold mb-0 text-success" data-counter="{{ resolved_complaints }}">{{ resolved_complaints }}</h3></div>
+        <div class="rc-icon-pill text-success"><i class="fa-solid fa-circle-check"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="rc-glass-card rc-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div><div class="text-muted small">Pending Support Tickets</div><h3 class="fw-bold mb-0 text-info" data-counter="{{ pending_tickets }}">{{ pending_tickets }}</h3></div>
+        <div class="rc-icon-pill"><i class="fa-solid fa-ticket"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="rc-glass-card p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-line text-info me-2"></i>Recent Interaction Activity (Last 7 Days)</h6>
+      <div style="height:240px;"><canvas id="custActivityChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie text-info me-2"></i>Ticket Status Breakdown</h6>
+      <div style="height:240px;"><canvas id="custTicketChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-comments text-info me-2"></i>Recent Interactions</h6>
+        <a href="{{ url_for('assistant.history') }}" class="small">View all</a>
+      </div>
+      {% for conv in recent_conversations %}
+        <a href="{{ url_for('assistant.chat', conversation_id=conv.id) }}" class="d-block p-2 rounded-3 border border-secondary border-opacity-25 mb-2 text-decoration-none">
+          <div class="fw-semibold small text-body">{{ conv.title|truncate(48) }}</div>
+          <div class="d-flex justify-content-between text-muted" style="font-size:0.75rem;">
+            <span class="badge bg-info bg-opacity-10 text-info">{{ conv.status|title }}</span>
+            <span>{{ conv.updated_at.strftime('%b %d, %H:%M') }}</span>
+          </div>
+        </a>
+      {% else %}
+        <p class="small text-muted">No conversations yet. Start chatting with RecallCare AI!</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Recommended Solutions</h6>
+      {% for sol in recommended_solutions %}
+        <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <div class="fw-semibold small">{{ sol.title }}</div>
+          <div class="text-info" style="font-size:0.73rem;">{{ sol.source }}</div>
+          <div class="small text-muted">{{ sol.steps|truncate(90) }}</div>
+          {% if sol.slug %}
+            <a href="{{ url_for('public.article_detail', slug=sol.slug) }}" class="small fw-semibold">View Guide</a>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="small text-muted">Recommendations appear automatically based on your tickets and Help Centre guides.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rc-glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-timeline text-info me-2"></i>Complaint Status Timeline</h6>
+        <a href="{{ url_for('customer.complaints') }}" class="small">All tickets</a>
+      </div>
+      {% for ev in timeline_events %}
+        <div class="d-flex gap-2 mb-3">
+          <div class="text-info"><i class="fa-solid fa-circle-dot"></i></div>
+          <div>
+            <div class="small fw-semibold">{{ ev.ticket.ticket_id }} &rarr; {{ ev.new_status }}</div>
+            <div class="text-muted" style="font-size:0.76rem;">{{ ev.note|truncate(70) }}</div>
+            <div class="text-muted" style="font-size:0.7rem;">{{ ev.created_at.strftime('%b %d, %H:%M') }}</div>
+          </div>
+        </div>
+      {% else %}
+        <p class="small text-muted">No ticket status updates yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const actCtx = document.getElementById('custActivityChart');
+  if (actCtx) {
+    new Chart(actCtx, {
+      type: 'line',
+      data: {
+        labels: {{ chart_day_labels_json|safe }},
+        datasets: [{ label: 'Messages', data: {{ chart_msg_counts_json|safe }}, borderColor: '#06B6D4', backgroundColor: 'rgba(6, 182, 212, 0.16)', fill: true, tension: 0.35 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+  const tCtx = document.getElementById('custTicketChart');
+  if (tCtx) {
+    new Chart(tCtx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ chart_status_labels_json|safe }},
+        datasets: [{ data: {{ chart_status_values_json|safe }}, backgroundColor: ['#7C3AED', '#06B6D4', '#F59E0B', '#10B981'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+</script>
+{% endblock %}

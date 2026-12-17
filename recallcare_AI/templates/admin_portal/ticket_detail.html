@@ -1,0 +1,80 @@
+{% extends 'admin_base.html' %}
+{% block title %}Manage Ticket {{ ticket.ticket_id }} | Admin Portal{% endblock %}
+{% block page_title %}Manage Ticket {{ ticket.ticket_id }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <span class="badge bg-info text-dark mb-1">{{ ticket.ticket_id }}</span>
+          <h4 class="fw-bold mb-1">{{ ticket.title }}</h4>
+          <div class="small text-muted">Customer: {{ ticket.customer.display_name }} ({{ ticket.customer.email }})</div>
+        </div>
+        <span class="badge bg-primary fs-6">{{ ticket.status }}</span>
+      </div>
+      <p class="mt-3" style="white-space:pre-line;">{{ ticket.description }}</p>
+      {% if ticket.attachment_path %}
+        <a href="{{ url_for('public.serve_media', filename=ticket.attachment_path) }}" target="_blank" class="btn btn-sm rc-btn-outline"><i class="fa-solid fa-paperclip me-1"></i>View Attachment</a>
+      {% endif %}
+    </div>
+
+    <div class="rc-glass-card p-4">
+      <h6 class="fw-bold mb-3">Status Timeline</h6>
+      {% for h in history %}
+        <div class="border-start border-info ps-3 pb-3 mb-2">
+          <div class="fw-semibold small">{% if h.old_status %}{{ h.old_status }} &rarr; {% endif %}{{ h.new_status }}</div>
+          <div class="small text-muted">{{ h.note }}</div>
+          <div class="text-muted" style="font-size:0.74rem;">{{ h.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4">
+      <h5 class="fw-bold mb-3">Update Ticket &amp; Resolution</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Status</label>
+          <select name="status" class="form-select">
+            {% for s in status_choices %}<option value="{{ s }}" {% if ticket.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Priority</label>
+            <select name="priority" class="form-select">
+              {% for p in priority_choices %}<option value="{{ p }}" {% if ticket.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Category</label>
+            <select name="category" class="form-select">
+              {% for c in category_choices %}<option value="{{ c }}" {% if ticket.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Assign Agent</label>
+          <select name="assigned_agent" class="form-select">
+            <option value="">Unassigned</option>
+            {% for staff in staff_users %}<option value="{{ staff.id }}" {% if ticket.assigned_agent_id == staff.id %}selected{% endif %}>{{ staff.display_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Status Update Note (sent to customer)</label>
+          <input type="text" name="status_note" class="form-control" placeholder="e.g. Escalated to senior network team">
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Resolution Notes</label>
+          <textarea name="resolution_notes" rows="4" class="form-control">{{ ticket.resolution_notes }}</textarea>
+        </div>
+        <button type="submit" class="btn rc-btn-gradient w-100">Save Ticket Update</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

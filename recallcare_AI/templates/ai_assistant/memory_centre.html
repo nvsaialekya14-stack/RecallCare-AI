@@ -1,0 +1,211 @@
+{% extends 'portal_base.html' %}
+{% block title %}Memory Centre | RecallCare AI{% endblock %}
+{% block page_title %}Customer Memory Centre{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-4 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="badge bg-info bg-opacity-25 text-info">Isolated Bank: {{ profile.hindsight_bank_id }}</span>
+        {% if profile.persistent_memory_enabled %}
+          <span class="badge bg-success">Persistent Memory: ON</span>
+        {% else %}
+          <span class="badge bg-warning text-dark">Persistent Memory: PAUSED</span>
+        {% endif %}
+      </div>
+      <h3 class="fw-bold mb-2">Your Hindsight Memory Centre</h3>
+      <p class="text-muted small mb-3">
+        Review, search, correct, or delete what RecallCare AI remembers about your support history.
+        Passwords, payment card details, OTPs, and secrets are strictly excluded from AI memory.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="post" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="action" value="toggle_memory">
+          <button type="submit" class="btn rc-btn-outline btn-sm">
+            <i class="fa-solid fa-power-off me-1"></i>
+            {{ 'Disable Persistent Memory' if profile.persistent_memory_enabled else 'Enable Persistent Memory' }}
+          </button>
+        </form>
+        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteAllMemoriesModal">
+          <i class="fa-solid fa-trash me-1"></i>Delete All Personal Memories
+        </button>
+      </div>
+    </div>
+    <div class="col-lg-4 text-center">
+      <img src="{{ url_for('static', filename='images/ai_memory_brain.png') }}" alt="AI memory brain nodes" class="img-fluid rounded-4" style="max-height:150px;">
+    </div>
+  </div>
+</div>
+
+<!-- Hindsight Reflect Synthesis -->
+<div class="rc-glass-card p-4 mb-4 border-info border-opacity-25">
+  <h6 class="fw-bold text-info mb-2"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Hindsight Reflection Summary</h6>
+  <p class="small mb-2">{{ reflection.reflection_text }}</p>
+  {% if recurring_complaints %}
+    <div class="small text-warning"><i class="fa-solid fa-rotate me-1"></i>Recurring issues tracked: {{ recurring_complaints|length }}</div>
+  {% endif %}
+</div>
+
+<!-- Structured Learning Summary Panels -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6 col-xl-3">
+    <div class="rc-glass-card p-3 h-100">
+      <h6 class="fw-bold small mb-2"><i class="fa-solid fa-circle-check text-success me-1"></i>Successful Solutions ({{ successful_solutions|length }})</h6>
+      {% for s in successful_solutions[:4] %}
+        <div class="small border-bottom border-secondary border-opacity-25 py-1">{{ s.solution_title }}</div>
+      {% else %}<div class="small text-muted">None confirmed yet.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="rc-glass-card p-3 h-100">
+      <h6 class="fw-bold small mb-2"><i class="fa-solid fa-ban text-danger me-1"></i>Failed Solutions ({{ failed_solutions|length }})</h6>
+      {% for f in failed_solutions[:4] %}
+        <div class="small border-bottom border-secondary border-opacity-25 py-1">{{ f.solution_title }}</div>
+      {% else %}<div class="small text-muted">None failed yet.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="rc-glass-card p-3 h-100">
+      <h6 class="fw-bold small mb-2"><i class="fa-solid fa-sliders text-info me-1"></i>Learned Preferences ({{ learned_preferences|length }})</h6>
+      {% for p in learned_preferences[:4] %}
+        <div class="small border-bottom border-secondary border-opacity-25 py-1">{{ p.summary }}</div>
+      {% else %}<div class="small text-muted">No preferences retained yet.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="rc-glass-card p-3 h-100">
+      <h6 class="fw-bold small mb-2"><i class="fa-solid fa-clipboard-list text-warning me-1"></i>Complaint History ({{ all_complaints|length }})</h6>
+      {% for c in all_complaints[:4] %}
+        <div class="small border-bottom border-secondary border-opacity-25 py-1">
+          {{ c.title|truncate(38) }} <span class="badge bg-secondary bg-opacity-25 text-body">{{ c.status }}</span>
+        </div>
+      {% else %}<div class="small text-muted">No complaints recorded.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Chronological Memory Timeline -->
+<div class="rc-glass-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0"><i class="fa-solid fa-timeline text-info me-2"></i>Chronological Hindsight Memory Timeline</h6>
+    <span class="badge bg-info bg-opacity-20 text-info">{{ memories|length }} Active Memories</span>
+  </div>
+  <div style="max-height:260px;overflow-y:auto;" class="ps-1">
+    {% for m in memories[:15] %}
+      <div class="rc-intel-step done">
+        <span class="rc-intel-step-dot"><i class="fa-solid fa-check"></i></span>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="badge {{ 'bg-success' if m.category == 'successful_solution' else ('bg-danger' if m.category == 'unsuccessful_solution' else ('bg-info text-dark' if m.category == 'preference' else 'bg-primary')) }} bg-opacity-75">{{ m.get_category_display() }}</span>
+          <span class="text-muted" style="font-size:0.72rem;">{{ m.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+        </div>
+        <div class="small fw-semibold mt-1">{{ m.summary }}</div>
+      </div>
+    {% else %}
+      <div class="small text-muted">No timeline entries yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2">
+    <div class="col-md-6"><input type="search" name="q" value="{{ search_q }}" class="form-control" placeholder="Search remembered complaints, solutions, preferences..."></div>
+    <div class="col-md-4">
+      <select name="category" class="form-select">
+        <option value="">All Memory Categories</option>
+        {% for val, label in category_choices %}
+          <option value="{{ val }}" {% if cat_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-gradient">Search</button></div>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for mem in memories %}
+  <div class="col-md-6">
+    <div class="rc-glass-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-primary bg-opacity-25 text-primary">{{ mem.get_category_display() }}</span>
+          <span class="small text-muted">
+            {% if mem.synced_to_hindsight %}<i class="fa-solid fa-cloud-check text-success me-1"></i>Hindsight{% else %}Local Bank{% endif %}
+          </span>
+        </div>
+        <h6 class="fw-bold">{{ mem.summary }}</h6>
+        <p class="small text-muted mb-3">{{ mem.content }}</p>
+      </div>
+      <div class="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="text-muted" style="font-size:0.74rem;">
+          Created: {{ mem.created_at.strftime('%b %d, %Y') }} &bull; Updated: {{ mem.updated_at.strftime('%b %d, %Y') }}
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm rc-btn-outline" data-bs-toggle="modal" data-bs-target="#editMemModal{{ mem.id }}">Edit</button>
+          <form method="post" class="m-0" onsubmit="return confirm('Delete this remembered entry?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <input type="hidden" name="action" value="delete_memory">
+            <input type="hidden" name="memory_id" value="{{ mem.id }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editMemModal{{ mem.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="action" value="edit_memory">
+          <input type="hidden" name="memory_id" value="{{ mem.id }}">
+          <div class="modal-header">
+            <h5 class="modal-title">Correct Remembered Information</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Category</label>
+              <select name="category" class="form-select">
+                {% for val, label in category_choices %}
+                  <option value="{{ val }}" {% if mem.category == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3"><label class="form-label small fw-semibold">Summary</label><input type="text" name="summary" value="{{ mem.summary }}" class="form-control" required></div>
+            <div class="mb-3"><label class="form-label small fw-semibold">Details</label><textarea name="content" rows="4" class="form-control" required>{{ mem.content }}</textarea></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn rc-btn-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn rc-btn-gradient">Save Correction</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="rc-glass-card p-5 text-center text-muted">No memories stored yet. Chat with RecallCare AI or raise a ticket to build your continuity bank.</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="modal fade" id="deleteAllMemoriesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title text-danger">Delete All Personal Memories?</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><p class="small">This will permanently remove all retained preferences, issue history, and troubleshooting memories from your isolated Hindsight bank.</p></div>
+      <div class="modal-footer">
+        <button type="button" class="btn rc-btn-outline" data-bs-dismiss="modal">Cancel</button>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="action" value="delete_all">
+          <button type="submit" class="btn btn-danger">Confirm Delete All</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

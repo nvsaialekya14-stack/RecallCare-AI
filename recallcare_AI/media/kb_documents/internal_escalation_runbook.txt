@@ -1,0 +1,4 @@
+CONFIDENTIAL INTERNAL STAFF RUNBOOK - DO NOT EXPOSE TO CUSTOMERS
+
+Internal Escalation Code: RC-INTERNAL-991.
+For suspected unauthorized account access or repeated chargeback disputes, Tier-2 Security Ops must freeze API tokens and verify KYC logs manually.

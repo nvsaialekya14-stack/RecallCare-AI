@@ -1,0 +1,75 @@
+<div class="d-flex align-items-center gap-2 ms-auto">
+  {% if not llm_configured %}
+    <span class="badge rounded-pill text-bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 d-none d-md-inline-flex align-items-center gap-1 px-2 py-1" title="Configure LLM_API_KEY in .env for live Gemini responses">
+      <i class="fa-solid fa-flask"></i> Demo Gemini Mode
+    </span>
+  {% endif %}
+  <span class="badge rounded-pill text-bg-info bg-opacity-25 text-info border border-info border-opacity-50 d-none d-xl-inline-flex align-items-center gap-1 px-2 py-1">
+    <i class="fa-solid fa-layer-group"></i> Hybrid RAG + Hindsight
+  </span>
+
+  <button type="button" class="btn btn-sm rc-btn-outline px-2 py-1" data-toggle-theme aria-label="Toggle light or dark mode">
+    <i data-theme-icon class="fa-solid fa-sun"></i>
+  </button>
+
+  <div class="dropdown">
+    <button class="btn btn-sm rc-btn-outline position-relative px-2 py-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+      <i class="fa-regular fa-bell {% if unread_notifications_count > 0 %}rc-bell-ring text-info{% endif %}"></i>
+      {% if unread_notifications_count > 0 %}
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="rcNotifBadge" style="font-size:0.65rem;">
+          {{ unread_notifications_count }}
+        </span>
+      {% endif %}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" style="width: 330px; max-height: 400px; overflow-y: auto;">
+      <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+        <span class="fw-semibold small">Notifications</span>
+        <form method="post" action="{{ url_for('customer.mark_all_read') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+        </form>
+      </div>
+      {% if recent_notifications %}
+        {% for notif in recent_notifications %}
+          <form method="post" action="{{ url_for('customer.mark_notification_read', pk=notif.id) }}" class="m-0 border-bottom">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <button type="submit" class="dropdown-item py-2 px-3 text-wrap {% if not notif.is_read %}fw-semibold{% endif %}">
+              <div class="d-flex justify-content-between">
+                <span class="small">{{ notif.title }}</span>
+                {% if not notif.is_read %}<span class="badge bg-primary rounded-pill" style="font-size:0.6rem;">New</span>{% endif %}
+              </div>
+              <div class="text-muted" style="font-size:0.78rem;">{{ notif.message|truncate(75) }}</div>
+            </button>
+          </form>
+        {% endfor %}
+      {% else %}
+        <div class="p-3 text-center text-muted small">No notifications yet.</div>
+      {% endif %}
+      <div class="p-2 text-center">
+        <a href="{{ url_for('admin_bp.notifications') if current_user.is_staff_member else url_for('customer.notifications') }}" class="small fw-semibold">View all notifications</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="dropdown">
+    <button class="btn btn-sm rc-btn-outline d-flex align-items-center gap-2 py-1 px-2" type="button" data-bs-toggle="dropdown">
+      <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width:26px;height:26px;font-size:0.75rem;">
+        {{ current_user.display_name[:1]|upper }}
+      </span>
+      <span class="d-none d-sm-inline small fw-medium">{{ current_user.display_name }}</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow">
+      <li class="px-3 py-1 small text-muted">{{ current_user.email }}</li>
+      <li><hr class="dropdown-divider"></li>
+      {% if not current_user.is_staff_member %}
+        <li><a class="dropdown-item" href="{{ url_for('customer.profile') }}"><i class="fa-regular fa-user me-2"></i>My Profile</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('customer.settings') }}"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+      {% else %}
+        <li><a class="dropdown-item" href="{{ url_for('admin_bp.settings') }}"><i class="fa-solid fa-sliders me-2"></i>System Settings</a></li>
+      {% endif %}
+      <li><a class="dropdown-item" href="{{ url_for('public.change_password') }}"><i class="fa-solid fa-key me-2"></i>Change Password</a></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item text-danger" href="{{ url_for('public.user_logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+    </ul>
+  </div>
+</div>

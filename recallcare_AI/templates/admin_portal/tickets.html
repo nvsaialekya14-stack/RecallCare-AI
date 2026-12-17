@@ -1,0 +1,48 @@
+{% extends 'admin_base.html' %}
+{% block title %}Support Tickets | Admin Portal{% endblock %}
+{% block page_title %}Support Tickets{% endblock %}
+
+{% block content %}
+<div class="rc-glass-card p-3 mb-4">
+  <form method="get" class="row g-2">
+    <div class="col-md-5"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search Ticket ID, title, or customer..."></div>
+    <div class="col-md-3">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for s in status_choices %}<option value="{{ s }}" {% if status_f == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="priority" class="form-select">
+        <option value="">All Priorities</option>
+        {% for p in priority_choices %}<option value="{{ p }}" {% if prio_f == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn rc-btn-gradient">Filter</button></div>
+  </form>
+</div>
+
+<div class="rc-glass-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Ticket ID</th><th>Customer</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Agent</th><th></th></tr></thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td class="fw-bold text-info">{{ t.ticket_id }}</td>
+          <td>{{ t.customer.display_name }}</td>
+          <td>{{ t.title|truncate(42) }}</td>
+          <td class="small">{{ t.category }}</td>
+          <td><span class="badge {% if t.priority == 'Urgent' %}bg-danger{% elif t.priority == 'High' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ t.priority }}</span></td>
+          <td><span class="badge bg-primary bg-opacity-25 text-primary">{{ t.status }}</span></td>
+          <td class="small">{{ t.assigned_agent.display_name if t.assigned_agent else 'Unassigned' }}</td>
+          <td><a href="{{ url_for('admin_bp.ticket_detail', ticket_id=t.ticket_id) }}" class="btn btn-sm rc-btn-outline">Manage</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">No support tickets found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends 'admin_base.html' %}
+{% block title %}RAG Knowledge Base | Admin Portal{% endblock %}
+{% block page_title %}Hybrid RAG Knowledge Base &amp; Vector Store{% endblock %}
+
+{% block content %}
+<!-- Top Metrics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3 col-xl-2">
+    <div class="rc-glass-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div><div class="small text-muted">Indexed Docs</div><h3 class="fw-bold mb-0 text-info" data-counter="{{ indexed_docs }}">{{ indexed_docs }}</h3></div>
+        <span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-file-lines"></i></span>
+      </div>
+      <div class="text-muted" style="font-size:0.72rem;">of {{ total_docs }} uploaded</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-2">
+    <div class="rc-glass-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div><div class="small text-muted">Total Chunks</div><h3 class="fw-bold mb-0 text-primary" data-counter="{{ total_chunks }}">{{ total_chunks }}</h3></div>
+        <span class="rc-icon-pill-sm text-primary"><i class="fa-solid fa-cubes"></i></span>
+      </div>
+      <div class="text-muted" style="font-size:0.72rem;">ChromaDB: {{ chroma_count }} vectors</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-2">
+    <div class="rc-glass-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div><div class="small text-muted">Avg RAG Latency</div><h3 class="fw-bold mb-0">{{ avg_rag_ms }} ms</h3></div>
+        <span class="rc-icon-pill-sm"><i class="fa-solid fa-bolt"></i></span>
+      </div>
+      <div class="text-muted" style="font-size:0.72rem;">{{ embedding_model_name }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-2">
+    <div class="rc-glass-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div><div class="small text-muted">Avg Top Similarity</div><h3 class="fw-bold mb-0 text-success">{{ avg_sim }}</h3></div>
+        <span class="rc-icon-pill-sm text-success"><i class="fa-solid fa-bullseye"></i></span>
+      </div>
+      <div class="text-muted" style="font-size:0.72rem;">Sufficient: {{ sufficient_rate }}%</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-2">
+    <div class="rc-glass-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div><div class="small text-muted">Hindsight Latency</div><h3 class="fw-bold mb-0">{{ avg_hs_ms }} ms</h3></div>
+        <span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-clock"></i></span>
+      </div>
+      <div class="text-muted" style="font-size:0.72rem;">Parallel recall</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-2">
+    <div class="rc-glass-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div><div class="small text-muted">Hindsight Memories</div><h3 class="fw-bold mb-0 text-info">{{ total_memories }}</h3></div>
+        <span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-brain"></i></span>
+      </div>
+      <div class="text-muted" style="font-size:0.72rem;">Synced: {{ synced_memories }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Document Upload Card -->
+  <div class="col-lg-5">
+    <div class="rc-glass-card p-4 h-100">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="rc-icon-pill"><i class="fa-solid fa-file-arrow-up"></i></div>
+        <div>
+          <h5 class="fw-bold mb-0">Upload &amp; Auto-Index Document</h5>
+          <div class="small text-muted">PDF, DOCX, TXT, CSV &rarr; LangChain Split &rarr; SentenceTransformer &rarr; ChromaDB</div>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" id="ragUploadForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Document Title</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Refund & SLA Policy 2026">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Category</label>
+            <select name="category" class="form-select">
+              {% for c in category_choices %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Access Level (Role Protection)</label>
+            <select name="access_level" class="form-select">
+              {% for val, label in access_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Document File (PDF, DOCX, TXT, CSV)</label>
+          <input type="file" name="document" class="form-control" accept=".pdf,.docx,.txt,.csv" required>
+        </div>
+
+        <div id="ragIndexingProgress" class="d-none mb-3">
+          <div class="small text-info fw-semibold mb-1"><i class="fa-solid fa-spinner fa-spin me-1"></i>Extracting text, generating embeddings, and indexing into ChromaDB...</div>
+          <div class="progress" style="height:6px;"><div class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width:100%"></div></div>
+        </div>
+
+        <button type="submit" class="btn rc-btn-gradient w-100">
+          <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Upload &amp; Index Document
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interactive Semantic Search Tester -->
+  <div class="col-lg-7">
+    <div class="rc-glass-card p-4 h-100">
+      <h5 class="fw-bold mb-1"><i class="fa-solid fa-magnifying-glass text-info me-2"></i>Semantic Search Tester</h5>
+      <p class="small text-muted mb-3">Test real ChromaDB cosine similarity retrieval and verify role-based document isolation.</p>
+
+      <form id="semanticTestForm" class="row g-2 mb-3">
+        <div class="col-md-6">
+          <input type="text" id="semQueryInput" class="form-control" placeholder="e.g. How long do refunds take?" required>
+        </div>
+        <div class="col-md-3">
+          <select id="semRoleScope" class="form-select">
+            <option value="customer">Customer Scope</option>
+            <option value="admin">Admin Scope (All Docs)</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-grid">
+          <button type="submit" class="btn rc-btn-gradient">Test Retrieval</button>
+        </div>
+      </form>
+
+      <div id="semTestResults" style="max-height:280px;overflow-y:auto;">
+        <div class="p-4 text-center text-muted small border border-secondary border-opacity-25 rounded-4">
+          Run a test query above to inspect matching vector chunks, cosine similarity scores, and citations.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Indexed Documents Table -->
+<div class="rc-glass-card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Indexed Knowledge Documents ({{ total_docs }})</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Category</th>
+          <th>Access</th>
+          <th>Embedding Status</th>
+          <th>Chunks</th>
+          <th>Last Indexed</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in docs %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ d.title }}</div>
+            <div class="small text-muted">{{ d.filename }} ({{ d.file_type|upper }})</div>
+          </td>
+          <td><span class="badge bg-primary bg-opacity-15 text-primary">{{ d.category }}</span></td>
+          <td>
+            {% if d.access_level == 'internal' %}
+              <span class="badge bg-danger bg-opacity-25 text-danger"><i class="fa-solid fa-lock me-1"></i>Internal</span>
+            {% else %}
+              <span class="badge bg-info bg-opacity-25 text-info">{{ d.access_level|title }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if d.status == 'indexed' %}bg-success{% elif d.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+              {{ d.embedding_status }}
+            </span>
+          </td>
+          <td class="fw-semibold">{{ d.chunk_count }}</td>
+          <td class="small text-muted">{{ d.last_indexed_at.strftime('%b %d, %H:%M') if d.last_indexed_at else '-' }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{{ url_for('admin_bp.rag_document_preview', doc_id=d.id) }}" class="btn btn-sm rc-btn-outline">Preview / Edit</a>
+              <form method="post" action="{{ url_for('admin_bp.rag_document_reindex', doc_id=d.id) }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                <button type="submit" class="btn btn-sm btn-outline-info" title="Re-index embeddings"><i class="fa-solid fa-rotate"></i></button>
+              </form>
+              <form method="post" action="{{ url_for('admin_bp.rag_document_delete', doc_id=d.id) }}" class="m-0" onsubmit="return confirm('Delete this document and remove all embeddings from ChromaDB?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete document"><i class="fa-solid fa-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No documents uploaded yet. Upload a PDF, DOCX, TXT, or CSV above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Retrieval Relevance Analytics Log -->
+<div class="rc-glass-card p-4">
+  <h5 class="fw-bold mb-3">Recent RAG + Hindsight Retrieval Telemetry</h5>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Query</th><th>Intent</th><th>Chunks</th><th>Memories</th><th>Top Sim</th><th>RAG ms</th><th>Hindsight ms</th><th>Context</th></tr></thead>
+      <tbody>
+        {% for log in rag_logs %}
+        <tr>
+          <td class="small">{{ log.query_text|truncate(55) }}</td>
+          <td><span class="badge bg-secondary bg-opacity-25 text-body">{{ log.intent }}</span></td>
+          <td>{{ log.chunks_retrieved }}</td>
+          <td>{{ log.memories_recalled }}</td>
+          <td class="fw-semibold text-success">{{ log.top_similarity_score }}</td>
+          <td>{{ log.rag_latency_ms }}</td>
+          <td>{{ log.hindsight_latency_ms }}</td>
+          <td>{% if log.sufficient_context %}<span class="badge bg-success">Grounded</span>{% else %}<span class="badge bg-warning text-dark">Insufficient</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-3">No retrieval logs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('ragUploadForm')?.addEventListener('submit', () => {
+    document.getElementById('ragIndexingProgress')?.classList.remove('d-none');
+  });
+
+  document.getElementById('semanticTestForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = document.getElementById('semQueryInput').value.trim();
+    const scope = document.getElementById('semRoleScope').value;
+    const out = document.getElementById('semTestResults');
+    out.innerHTML = '<div class="p-3 text-info small"><i class="fa-solid fa-spinner fa-spin me-2"></i>Searching ChromaDB...</div>';
+
+    const resp = await fetch("{{ url_for('admin_bp.rag_semantic_search_api') }}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+      body: JSON.stringify({ query: q, role_scope: scope })
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      out.innerHTML = `<div class="alert alert-danger small">${data.error || 'Search failed'}</div>`;
+      return;
+    }
+    if (!data.chunks.length) {
+      out.innerHTML = `<div class="alert alert-warning small">No chunks met the similarity threshold (${data.latency_ms}ms).</div>`;
+      return;
+    }
+    out.innerHTML = `<div class="small text-muted mb-2">Found ${data.chunks.length} chunk(s) in ${data.latency_ms}ms (top similarity: ${data.top_similarity})</div>` +
+      data.chunks.map(c => `
+        <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="small text-info">${c.title} (${c.filename} &bull; Chunk #${c.chunk_index})</strong>
+            <span class="badge bg-success">${Math.round(c.similarity * 100)}% match &bull; ${c.access_level}</span>
+          </div>
+          <div class="small text-muted">${c.excerpt}</div>
+        </div>
+      `).join('');
+  });
+</script>
+{% endblock %}

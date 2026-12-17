@@ -1,0 +1,891 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<section id="home" class="rc-hero rc-hero-animated py-5">
+  <div class="rc-hero-grid"></div>
+  <div class="rc-floating-orb" style="width:320px;height:320px;background:#7C3AED;top:-90px;left:-60px;"></div>
+  <div class="rc-floating-orb" style="width:260px;height:260px;background:#06B6D4;bottom:-70px;right:6%;animation-delay:2.5s;"></div>
+
+  <div class="container position-relative py-lg-3" style="z-index:2;">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="badge rounded-pill px-3 py-2 mb-3 border border-info border-opacity-25 rc-memory-pulse" style="background: rgba(124,58,237,0.18); color:#E0F2FE;">
+          <span class="rc-memory-pulse-dot"></span> Powered by Hindsight Persistent Memory
+        </span>
+        <h1 class="fw-bold mb-3 lh-sm" style="font-size: clamp(2.15rem, 3.8vw, 3.15rem);">
+          Great Support Starts With <span class="rc-gradient-text-anim">Remembering.</span>
+        </h1>
+        <p class="lead text-light opacity-75 mb-2" style="font-size:1.08rem; line-height:1.65;">
+          An intelligent customer support agent that remembers previous conversations, learns from feedback and delivers personalized assistance powered by Hindsight memory.
+        </p>
+        <p class="small text-info fw-semibold mb-4">Every conversation remembered. Every experience improved.</p>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+          <a href="{{ url_for('public.demo_mode') }}" class="btn rc-btn-gradient px-4 py-2">
+            <i class="fa-solid fa-flask me-2"></i>Try Live Demo
+          </a>
+          <a href="{{ url_for('public.customer_register') }}" class="btn btn-info text-dark fw-semibold px-4 py-2 rounded-3">
+            <i class="fa-solid fa-rocket me-2"></i>Get Started
+          </a>
+          <a href="{{ url_for('public.how_it_works') }}" class="btn btn-outline-light px-4 py-2 rounded-3">
+            <i class="fa-solid fa-diagram-project me-2"></i>Explore Architecture
+          </a>
+        </div>
+
+        <!-- Illustrative Neural & Recall Pulse Preview -->
+        <div class="p-3 rounded-4 border border-secondary border-opacity-25" style="background: rgba(11,17,32,0.7);">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="small text-info fw-semibold"><i class="fa-solid fa-circle-nodes me-1"></i>Hindsight Recall + RAG Continuity</span>
+            <span class="badge bg-secondary bg-opacity-50 text-light" style="font-size:0.65rem;">Illustrative Example</span>
+          </div>
+          <svg viewBox="0 0 520 76" class="w-100" height="68" aria-label="Animated neural memory and RAG pipeline">
+            <line x1="36" y1="38" x2="165" y2="18" stroke="#06B6D4" stroke-width="2" class="rc-flow-line"/>
+            <line x1="36" y1="38" x2="165" y2="58" stroke="#7C3AED" stroke-width="2.2" class="rc-flow-line"/>
+            <line x1="165" y1="18" x2="320" y2="38" stroke="#06B6D4" stroke-width="2" class="rc-flow-line"/>
+            <line x1="165" y1="58" x2="320" y2="38" stroke="#7C3AED" stroke-width="2.2" class="rc-flow-line"/>
+            <line x1="320" y1="38" x2="475" y2="38" stroke="#10B981" stroke-width="2" class="rc-flow-line"/>
+            <circle cx="36" cy="38" r="6" fill="#06B6D4" class="rc-node-pulse"/>
+            <circle cx="165" cy="18" r="6" fill="#06B6D4" class="rc-node-pulse" style="animation-delay:0.4s"/>
+            <circle cx="165" cy="58" r="7" fill="#7C3AED" class="rc-node-pulse" style="animation-delay:0.8s"/>
+            <circle cx="320" cy="38" r="6" fill="#6366F1" class="rc-node-pulse" style="animation-delay:1.2s"/>
+            <circle cx="475" cy="38" r="6" fill="#10B981" class="rc-node-pulse" style="animation-delay:1.6s"/>
+            <text x="16" y="64" fill="#CBD5E1" font-size="9.5">Query</text>
+            <text x="122" y="10" fill="#38BDF8" font-size="9.5">RAG Knowledge</text>
+            <text x="118" y="72" fill="#C4B5FD" font-size="9.5">Hindsight Memory</text>
+            <text x="288" y="64" fill="#CBD5E1" font-size="9.5">Context Fusion</text>
+            <text x="435" y="64" fill="#6EE7B7" font-size="9.5">Adaptive Reply</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Hero Illustration with Parallax & Illustrative Cards -->
+      <div class="col-lg-6 position-relative" data-aos="fade-left">
+        <div id="heroParallax" class="rc-parallax-wrap position-relative p-2 rounded-4 border border-light border-opacity-10" style="background: rgba(17,24,39,0.62); backdrop-filter: blur(12px);">
+          <img src="{{ url_for('static', filename='images/hero_ai_support.png') }}" alt="RecallCare AI customer support assistant illustration" class="img-fluid rounded-4 shadow-lg w-100" style="max-height:390px;object-fit:cover;">
+
+          <!-- Top-Left Illustrative Card -->
+          <div class="position-absolute top-0 start-0 translate-middle-y ms-2 p-2 px-3 rounded-4 shadow-lg rc-floating-card d-none d-md-block" style="background: rgba(11,17,32,0.92); border:1px solid rgba(124,58,237,0.55); max-width:255px;">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <span class="badge bg-primary" style="font-size:0.65rem;"><i class="fa-solid fa-brain me-1"></i>Hindsight Memory Recall</span>
+              <span class="text-muted" style="font-size:0.6rem;">Illustrative Example</span>
+            </div>
+            <div class="small text-light" style="font-size:0.75rem;">Previous Complaint Found &bull; Failed Solution Detected (Router Restart)</div>
+          </div>
+
+          <!-- Bottom-Right Illustrative Card -->
+          <div class="position-absolute bottom-0 end-0 mb-2 me-2 p-2 px-3 rounded-4 shadow-lg rc-floating-card d-none d-md-block" style="background: rgba(11,17,32,0.94); border:1px solid rgba(6,182,212,0.55); max-width:270px; animation-delay:1.3s;">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <span class="badge bg-info text-dark" style="font-size:0.65rem;"><i class="fa-solid fa-book-open me-1"></i>RAG Knowledge Retrieved</span>
+              <span class="text-muted" style="font-size:0.6rem;">Illustrative Example</span>
+            </div>
+            <div class="small text-light" style="font-size:0.75rem;">Personalized Response Generated &rarr; Recommending Level 2 SNR Check</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Compact Technology Stack Strip -->
+<section class="py-4 border-bottom border-secondary border-opacity-10" style="background: var(--rc-surface-alt);">
+  <div class="container">
+    <div class="row g-2 align-items-center justify-content-center text-center">
+      <div class="col-6 col-md-auto">
+        <div class="rc-tech-chip featured d-flex align-items-center gap-2">
+          <i class="fa-solid fa-brain text-primary"></i>
+          <div class="text-start">
+            <div class="fw-bold small">Hindsight <span class="badge bg-primary" style="font-size:0.6rem;">Core</span></div>
+            <div class="text-muted" style="font-size:0.68rem;">{{ 'Inference Live' if hindsight_inference_configured else 'Memory Layer' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-auto">
+        <div class="rc-tech-chip d-flex align-items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-info"></i>
+          <div class="text-start">
+            <div class="fw-bold small">Google Gemini</div>
+            <div class="text-muted" style="font-size:0.68rem;">{{ 'Configured' if gemini_configured else 'Add Key' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-auto">
+        <div class="rc-tech-chip d-flex align-items-center gap-2">
+          <i class="fa-solid fa-bolt text-warning"></i>
+          <div class="text-start">
+            <div class="fw-bold small">Groq</div>
+            <div class="text-muted" style="font-size:0.68rem;">{{ 'Configured' if groq_configured else 'Optional' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-auto">
+        <div class="rc-tech-chip d-flex align-items-center gap-2">
+          <i class="fa-solid fa-link text-info"></i>
+          <div class="text-start">
+            <div class="fw-bold small">LangChain</div>
+            <div class="text-muted" style="font-size:0.68rem;">RAG Orchestration</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-auto">
+        <div class="rc-tech-chip d-flex align-items-center gap-2">
+          <i class="fa-solid fa-layer-group text-success"></i>
+          <div class="text-start">
+            <div class="fw-bold small">ChromaDB</div>
+            <div class="text-muted" style="font-size:0.68rem;">Vector Store</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-auto">
+        <div class="rc-tech-chip d-flex align-items-center gap-2">
+          <i class="fa-solid fa-server text-primary"></i>
+          <div class="text-start">
+            <div class="fw-bold small">Python Flask</div>
+            <div class="text-muted" style="font-size:0.68rem;">Backend &amp; Auth</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-auto">
+        <div class="rc-tech-chip d-flex align-items-center gap-2">
+          <i class="fa-solid fa-database text-success"></i>
+          <div class="text-start">
+            <div class="fw-bold small">SQLite3</div>
+            <div class="text-muted" style="font-size:0.68rem;">Structured Records</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Why Traditional Chatbots Fail + Features -->
+<section id="features" class="py-5">
+  <div class="container py-3">
+    <div class="row g-4 align-items-center mb-5">
+      <div class="col-lg-5" data-aos="fade-right">
+        <span class="text-uppercase fw-bold small text-info">Why Traditional Chatbots Fail</span>
+        <h2 class="fw-bold mt-2 mb-3">Amnesia Breaks Customer Trust</h2>
+        <p class="text-muted small mb-3">
+          Conventional support bots treat every conversation as brand new — forcing frustrated customers to repeat past complaints and previously failed troubleshooting steps.
+        </p>
+        <div class="rc-glass-card p-3">
+          <img src="{{ url_for('static', filename='images/ai_memory_brain.png') }}" alt="AI brain with connected memory nodes" class="img-fluid rounded-3 w-100" loading="lazy" style="max-height:220px;object-fit:cover;">
+        </div>
+      </div>
+      <div class="col-lg-7" data-aos="fade-left">
+        <div class="rc-glass-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th>Capability</th>
+                  <th>Traditional Chatbot</th>
+                  <th class="text-info">RecallCare AI (Hindsight + RAG)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-semibold">Cross-Session Memory</td>
+                  <td class="text-muted"><i class="fa-solid fa-xmark text-danger me-1"></i>Forgets after logout</td>
+                  <td class="text-success fw-medium"><i class="fa-solid fa-check me-1"></i>Isolated Hindsight customer bank</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">Failed Solution Tracking</td>
+                  <td class="text-muted"><i class="fa-solid fa-xmark text-danger me-1"></i>Repeats router restart loops</td>
+                  <td class="text-success fw-medium"><i class="fa-solid fa-check me-1"></i>Recalls failed attempts &amp; pivots</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">Knowledge Grounding</td>
+                  <td class="text-muted"><i class="fa-solid fa-xmark text-danger me-1"></i>Static or hallucinated answers</td>
+                  <td class="text-success fw-medium"><i class="fa-solid fa-check me-1"></i>ChromaDB RAG with source citations</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">Feedback Learning</td>
+                  <td class="text-muted"><i class="fa-solid fa-xmark text-danger me-1"></i>Feedback lost in logs</td>
+                  <td class="text-success fw-medium"><i class="fa-solid fa-check me-1"></i>Customer outcomes retained via Retain</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">Human Handoff</td>
+                  <td class="text-muted"><i class="fa-solid fa-xmark text-danger me-1"></i>Customer re-explains everything</td>
+                  <td class="text-success fw-medium"><i class="fa-solid fa-check me-1"></i>Auto-ticket + summary + citations</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      {% for title, icon, desc in features[:6] %}
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 40 }}">
+        <div class="rc-glass-card rc-card-hover p-4 h-100">
+          <div class="rc-icon-pill mb-3"><i class="fa-solid {{ icon }}"></i></div>
+          <h6 class="fw-bold mb-1">{{ title }}</h6>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. Experience the Power of Memory (Real Backend Toggle Demo) -->
+<section id="memory-demo" class="py-5" style="background: var(--rc-surface-alt);">
+  <div class="container py-3">
+    <div class="rc-glass-card p-4 p-md-5 border-info border-opacity-25">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <span class="badge bg-primary bg-opacity-25 text-primary mb-2"><i class="fa-solid fa-scale-balanced me-1"></i>Live Backend Comparison (@demo_customer)</span>
+          <h2 class="fw-bold mb-1">Experience the Power of Memory</h2>
+          <p class="text-muted small mb-0">Test <strong>"My internet connection is disconnecting again."</strong> with Hindsight Memory OFF vs ON using real backend API calls.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="form-check form-switch fs-6 mb-0">
+            <input class="form-check-input" type="checkbox" id="landingMemToggle" checked>
+            <label class="form-check-label fw-semibold small" for="landingMemToggle">Hindsight Memory: <span id="landingMemLabel" class="text-success">ON</span></label>
+          </div>
+          <button type="button" id="runLandingCmpBtn" class="btn rc-btn-gradient btn-sm px-3">
+            <i class="fa-solid fa-play me-1"></i>Run Live API Test
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="p-4 rounded-4 border border-secondary border-opacity-25 h-100" style="background: var(--rc-surface);">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-secondary">Without Hindsight Memory</span>
+              <span class="small text-muted" id="cmpOffLatency">Illustrative Preview</span>
+            </div>
+            <div class="small fw-semibold mb-2 text-muted">Customer: "My internet connection is disconnecting again."</div>
+            <div class="p-3 rounded-3 border border-secondary border-opacity-25 small rc-markdown mb-3" id="cmpOffReply" style="background: var(--rc-surface-alt);">
+              Click <strong>Run Live API Test</strong> above to fetch the real unremembered response from your configured {{ active_provider|upper }} + RAG backend (Hindsight disabled).
+            </div>
+            <div class="small text-muted">
+              <div><strong>Previous Complaint:</strong> <span id="cmpOffComplaint">Not recalled (Memory OFF)</span></div>
+              <div><strong>Failed Solution Known:</strong> <span id="cmpOffFailed">None (may repeat basic steps)</span></div>
+              <div><strong>Hindsight Status:</strong> <span id="cmpOffHsStatus">Memory Disabled</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="p-4 rounded-4 border border-primary border-opacity-50 h-100" style="background: linear-gradient(145deg, rgba(124,58,237,0.08), var(--rc-surface));">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-primary"><i class="fa-solid fa-brain me-1"></i>With Hindsight Memory</span>
+              <span class="small text-info fw-semibold" id="cmpOnLatency">Illustrative Preview</span>
+            </div>
+            <div class="small fw-semibold mb-2 text-info">Customer: "My internet connection is disconnecting again."</div>
+            <div class="p-3 rounded-3 border border-info border-opacity-25 small rc-markdown mb-3" id="cmpOnReply" style="background: var(--rc-surface-alt);">
+              Click <strong>Run Live API Test</strong> above to run live Hindsight Recall + ChromaDB RAG + {{ active_provider|upper }} and inspect recalled failed steps, RAG citations, and real latency.
+            </div>
+            <div class="small">
+              <div><strong>Previous Complaint:</strong> <span id="cmpOnComplaint" class="text-body">Recalled from @demo_customer on run</span></div>
+              <div><strong>Recalled Memory:</strong> <span id="cmpOnMemory" class="text-info">Verified via live recall</span></div>
+              <div><strong>Previously Failed Solution:</strong> <span id="cmpOnFailed" class="text-danger">Flagged so agent avoids repeating</span></div>
+              <div><strong>RAG Sources:</strong> <span id="cmpOnCitations" class="text-success">Matched KB documents</span></div>
+              <div><strong>Hindsight Status:</strong> <span id="cmpOnHsStatus" class="text-muted">Ready</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Connected Interactive Hybrid RAG + Hindsight Pipeline -->
+<section id="how-it-works" class="py-5">
+  <div class="container py-3">
+    <div class="text-center mx-auto mb-4" style="max-width:780px;" data-aos="fade-up">
+      <span class="text-uppercase fw-bold small text-info">Unified Agent Architecture</span>
+      <h2 class="fw-bold mt-2">How RecallCare AI Processes, Remembers &amp; Responds</h2>
+      <p class="text-muted">Intelligent knowledge retrieval, persistent customer memory and feedback-driven adaptation in one unified AI pipeline. Click any stage to inspect technical details.</p>
+    </div>
+
+    <div class="mx-auto" style="max-width:980px;">
+      <!-- Stage 1 -->
+      <div class="rc-pipe-stage" data-stage-id="stage1" data-seq="1">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <span class="rc-icon-pill-sm"><i class="fa-solid fa-message"></i></span>
+            <div>
+              <div class="small text-info fw-bold">Stage 1 &bull; Customer Query &amp; Intent Detection</div>
+              <div class="small text-muted">Detects troubleshooting, billing, refund/warranty, account, ticket, or escalation intent.</div>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-1">
+            <span class="badge bg-secondary bg-opacity-25 text-body">Technical</span>
+            <span class="badge bg-secondary bg-opacity-25 text-body">Billing &amp; Refund</span>
+            <span class="badge bg-secondary bg-opacity-25 text-body">Tickets</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-arrow-down rc-arch-connector"></i></div>
+
+      <!-- Parallel Stage 2A & 2B -->
+      <div class="row g-3 align-items-stretch">
+        <div class="col-md-6">
+          <div class="rc-pipe-stage rag-cyan h-100" data-stage-id="stage2a" data-seq="2">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-layer-group"></i></span>
+              <div>
+                <div class="small text-info fw-bold">Stage 2A &bull; RAG Knowledge Retrieval</div>
+                <div class="text-muted" style="font-size:0.72rem;">ChromaDB + Multilingual Sentence Transformers</div>
+              </div>
+            </div>
+            <p class="small text-muted mb-2">Retrieves verified company policies, product manuals, Help Centre articles, and troubleshooting guides with role-based access filtering.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="rc-pipe-stage hs-prominent h-100" data-stage-id="stage2b" data-seq="2">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="rc-icon-pill-sm text-primary"><i class="fa-solid fa-brain"></i></span>
+                <div>
+                  <div class="small fw-bold" style="color:#C4B5FD;">Stage 2B &bull; Hindsight Memory Intelligence</div>
+                  <div class="text-muted" style="font-size:0.72rem;">Cross-Session Persistence &bull; Retain &bull; Recall &bull; Reflect</div>
+                </div>
+              </div>
+              <span class="rc-memory-pulse-dot"></span>
+            </div>
+            <p class="small text-muted mb-2">Recalls isolated customer conversations, preferences, complaints, successful &amp; failed solutions, and recurring patterns across logins.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-code-merge rc-arch-connector"></i></div>
+
+      <!-- Stage 3 & Stage 4 -->
+      <div class="row g-3 align-items-stretch">
+        <div class="col-md-6">
+          <div class="rc-pipe-stage h-100" data-stage-id="stage3" data-seq="3">
+            <div class="small text-info fw-bold mb-1"><i class="fa-solid fa-layer-group me-1"></i>Stage 3 &bull; Context Fusion</div>
+            <p class="small text-muted mb-0">Merges current query + retrieved knowledge chunks + relevant customer memories + previously failed attempts (wrapping external data against prompt injection).</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="rc-pipe-stage h-100" data-stage-id="stage4" data-seq="4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-info fw-bold"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Stage 4 &bull; Intelligent AI Agent</span>
+              <span class="badge bg-info bg-opacity-20 text-info" style="font-size:0.65rem;">Active: {{ active_provider|upper }} ({{ active_model }})</span>
+            </div>
+            <p class="small text-muted mb-0">Runs tool-calling response generation, citation validation, recurring complaint detection, and alternative solution recommendation.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-arrow-down rc-arch-connector"></i></div>
+
+      <!-- Stage 5: Three Connected Agent Actions -->
+      <div class="rc-pipe-stage mb-2" data-stage-id="stage5" data-seq="5">
+        <div class="small text-success fw-bold mb-2"><i class="fa-solid fa-bolt me-1"></i>Stage 5 &bull; Confirmed Agent Actions</div>
+        <div class="row g-2 small text-center">
+          <div class="col-md-4"><div class="p-2 rounded-3 border border-success border-opacity-25">Personalized Response &amp; Citations</div></div>
+          <div class="col-md-4"><div class="p-2 rounded-3 border border-primary border-opacity-25">Authorized Support Ticket Creation</div></div>
+          <div class="col-md-4"><div class="p-2 rounded-3 border border-warning border-opacity-25">Human Support Escalation Summary</div></div>
+        </div>
+      </div>
+
+      <div class="rc-pipe-connector-v"><i class="fa-solid fa-arrow-down rc-arch-connector"></i></div>
+
+      <!-- Stage 6 & Stage 7 with Animated Feedback Return Loop -->
+      <div class="row g-3 align-items-stretch">
+        <div class="col-md-6">
+          <div class="rc-pipe-stage h-100" data-stage-id="stage6" data-seq="6">
+            <div class="small text-warning fw-bold mb-1"><i class="fa-solid fa-thumbs-up me-1"></i>Stage 6 &bull; Customer-Confirmed Feedback</div>
+            <p class="small text-muted mb-2">Customer verifies whether the recommended fix worked (stored via backend tool execution).</p>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-success landing-fb-btn" data-worked="true"><i class="fa-solid fa-check me-1"></i>Yes, it worked</button>
+              <button type="button" class="btn btn-sm btn-outline-danger landing-fb-btn" data-worked="false"><i class="fa-solid fa-xmark me-1"></i>No, still facing issue</button>
+            </div>
+            <div id="landingFbResult" class="small text-info mt-2 d-none"></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="rc-pipe-stage h-100" data-stage-id="stage7" data-seq="7">
+            <div class="small text-success fw-bold mb-1"><i class="fa-solid fa-rotate me-1"></i>Stage 7 &bull; Hindsight Retain &amp; Memory Adaptation</div>
+            <p class="small text-muted mb-0">
+              Retains verified outcomes in Hindsight + SQLite3 and loops back to Stage 2B. Improves future responses through persistent memory — without continuous LLM retraining.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Watch Pipeline in Action & Explore Full Architecture Buttons -->
+    <div class="text-center mt-4 d-flex flex-wrap justify-content-center gap-3">
+      <button type="button" id="watchPipelineBtn" class="btn rc-btn-gradient px-4">
+        <i class="fa-solid fa-play me-2"></i>Watch Pipeline in Action
+      </button>
+      <a href="{{ url_for('public.how_it_works') }}" class="btn rc-btn-outline px-4">
+        <i class="fa-solid fa-diagram-project me-2"></i>Explore Interactive System Architecture
+      </a>
+    </div>
+
+    <!-- Expandable Watch Pipeline Drawer (Architecture Preview vs Live Execution) -->
+    <div class="rc-glass-card p-4 mt-4 d-none" id="pipelineActionDrawer">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+        <div>
+          <h6 class="fw-bold mb-0"><i class="fa-solid fa-microchip text-info me-2"></i>Pipeline Execution &amp; Preview</h6>
+          <small class="text-muted">Switch between an educational stage walkthrough and real backend API execution.</small>
+        </div>
+        <div class="btn-group btn-group-sm" role="group">
+          <button type="button" class="btn btn-outline-info active" id="modePreviewBtn">Architecture Preview (Educational)</button>
+          <button type="button" class="btn btn-outline-success" id="modeLiveBtn">Live Execution (Real Backend)</button>
+        </div>
+      </div>
+      <div id="pipelineExecutionLog" class="small">
+        Click <strong>Architecture Preview</strong> to animate stages sequentially, or <strong>Live Execution</strong> to run a real query through Flask, Hindsight, ChromaDB, and {{ active_provider|upper }}.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Memory Timeline, Feedback Learning & Ticket Management Showcase -->
+<section class="py-5" style="background: var(--rc-surface-alt);">
+  <div class="container py-3">
+    <div class="row g-4">
+      <div class="col-lg-4" data-aos="fade-up">
+        <div class="rc-glass-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0"><i class="fa-solid fa-timeline text-info me-2"></i>Customer Memory Timeline</h6>
+            <span class="badge bg-secondary bg-opacity-25 text-body" style="font-size:0.65rem;">Synthetic Demo</span>
+          </div>
+          {% for m in demo_memories[:4] %}
+          <div class="rc-intel-step done">
+            <span class="rc-intel-step-dot"><i class="fa-solid fa-check"></i></span>
+            <div class="fw-semibold" style="font-size:0.78rem;">{{ m.get_category_display() }}</div>
+            <div class="text-muted" style="font-size:0.72rem;">{{ m.summary|truncate(85) }}</div>
+          </div>
+          {% else %}
+          <p class="small text-muted">Isolated Hindsight memory records build automatically over sessions.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4" data-aos="fade-up" data-aos-delay="80">
+        <div class="rc-glass-card p-4 h-100">
+          <h6 class="fw-bold mb-2"><i class="fa-solid fa-arrows-rotate text-success me-2"></i>Feedback-Driven Learning</h6>
+          <img src="{{ url_for('static', filename='images/human_ai_collab.png') }}" alt="Human and AI collaboration" class="img-fluid rounded-3 mb-3 w-100" loading="lazy" style="height:145px;object-fit:cover;">
+          <p class="small text-muted mb-2">Every "Yes, it worked" or "No, still facing issue" outcome updates the customer's Hindsight bank and Solution Attempt history so failed troubleshooting steps are never blindly repeated.</p>
+          <a href="{{ url_for('public.demo_mode') }}" class="small fw-semibold">Try 10-Step Feedback Demo &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-lg-4" data-aos="fade-up" data-aos-delay="160">
+        <div class="rc-glass-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0"><i class="fa-solid fa-ticket text-warning me-2"></i>Support Ticket Management</h6>
+            <span class="badge bg-secondary bg-opacity-25 text-body" style="font-size:0.65rem;">Synthetic Demo</span>
+          </div>
+          <img src="{{ url_for('static', filename='images/complaint_resolution.png') }}" alt="Support ticket complaint resolution" class="img-fluid rounded-3 mb-3 w-100" loading="lazy" style="height:110px;object-fit:cover;">
+          {% for t in demo_tickets %}
+          <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2 small d-flex justify-content-between align-items-center">
+            <div><strong class="text-info">{{ t.ticket_id }}</strong> &bull; {{ t.title|truncate(26) }}</div>
+            <span class="badge bg-primary bg-opacity-75">{{ t.status }}</span>
+          </div>
+          {% else %}
+          <p class="small text-muted">Automated categorization, duplicate alerts, and human specialist escalation.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FAQ & Help Centre -->
+<section class="py-5">
+  <div class="container py-3">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5" data-aos="fade-right">
+        <img src="{{ url_for('static', filename='images/support_team.png') }}" alt="Human customer support team" class="img-fluid rounded-4 shadow" loading="lazy">
+      </div>
+      <div class="col-lg-7" data-aos="fade-left">
+        <span class="text-uppercase fw-bold small text-info">Help Centre &amp; FAQs</span>
+        <h2 class="fw-bold mt-2 mb-3">Frequently Asked Questions</h2>
+        <div class="accordion mb-3" id="landingFaq">
+          {% for faq in faqs %}
+          <div class="accordion-item bg-transparent border rounded-3 mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button {% if not loop.first %}collapsed{% endif %} bg-transparent fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ faq.id }}">
+                {{ faq.question }}
+              </button>
+            </h2>
+            <div id="faq{{ faq.id }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" data-bs-parent="#landingFaq">
+              <div class="accordion-body text-muted small">{{ faq.answer }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('public.help_home') }}" class="btn rc-btn-outline btn-sm"><i class="fa-solid fa-book-open me-1"></i>Browse Full Help Centre</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Contact Section -->
+<section id="contact" class="py-5" style="background: var(--rc-surface-alt);">
+  <div class="container py-3">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5" data-aos="fade-right">
+        <span class="text-uppercase fw-bold small text-info">Get In Touch</span>
+        <h2 class="fw-bold mt-2 mb-3">Contact Support</h2>
+        <p class="text-muted mb-4">Have questions about RecallCare AI, Hindsight persistent memory, or RAG knowledge grounding? Send us a message directly.</p>
+        <img src="{{ url_for('static', filename='images/help_centre.png') }}" alt="Help Centre illustration" class="img-fluid rounded-4 shadow-sm" loading="lazy">
+      </div>
+      <div class="col-lg-7" data-aos="fade-left">
+        <div class="rc-glass-card p-4 p-md-5">
+          <form method="post" action="{{ url_for('public.landing') }}#contact">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <input type="hidden" name="form_type" value="landing_contact">
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label fw-medium">Full Name</label><input type="text" name="name" class="form-control" required placeholder="Your name"></div>
+              <div class="col-md-6"><label class="form-label fw-medium">Email Address</label><input type="email" name="email" class="form-control" required placeholder="you@example.com"></div>
+              <div class="col-md-6"><label class="form-label fw-medium">Subject</label><input type="text" name="subject" class="form-control" required placeholder="How can we help?"></div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Category</label>
+                <select name="category" class="form-select">
+                  <option value="General Enquiries">General Enquiries</option>
+                  <option value="Technical Issues">Technical Issues</option>
+                  <option value="Account Issues">Account Issues</option>
+                  <option value="Billing Issues">Billing Issues</option>
+                </select>
+              </div>
+              <div class="col-12"><label class="form-label fw-medium">Message</label><textarea name="message" rows="3" class="form-control" required placeholder="Write your message here..."></textarea></div>
+              <div class="col-12"><button type="submit" class="btn rc-btn-gradient px-4"><i class="fa-solid fa-paper-plane me-2"></i>Send Message</button></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-5 bg-dark text-light border-top border-secondary border-opacity-25">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img src="{{ url_for('static', filename='icons/recallcare-logo.svg') }}" width="34" height="34" alt="RecallCare AI Logo">
+          <span class="fs-5 fw-bold">RecallCare AI</span>
+        </div>
+        <p class="small text-secondary mb-2">Every conversation remembered. Every experience improved.</p>
+        <p class="small text-secondary mb-0">Built with Python Flask, Hindsight Memory, Google Gemini, Groq, LangChain, ChromaDB &amp; SQLite3.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="fw-bold mb-3">Platform</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="#home" class="text-secondary">Home</a></li>
+          <li><a href="#features" class="text-secondary">Features</a></li>
+          <li><a href="{{ url_for('public.how_it_works') }}" class="text-secondary">How It Works</a></li>
+          <li><a href="{{ url_for('public.demo_mode') }}" class="text-secondary">Live Demo</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="fw-bold mb-3">Portals &amp; Help</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.help_home') }}" class="text-secondary">Help Centre</a></li>
+          <li><a href="{{ url_for('public.contact_support') }}" class="text-secondary">Contact Support</a></li>
+          <li><a href="{{ url_for('public.customer_login') }}" class="text-secondary">Customer Login</a></li>
+          <li><a href="{{ url_for('public.admin_login') }}" class="text-secondary">Admin Login</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="fw-bold mb-3">Hackathon &amp; Privacy</h6>
+        <p class="small text-secondary mb-2">Passwords, payment cards, and OTPs are scrubbed before retention. Band AI Desktop is used per organizer instructions.</p>
+        <a href="{{ url_for('public.customer_register') }}" class="btn rc-btn-gradient btn-sm">Create Customer Account</a>
+      </div>
+    </div>
+    <hr class="border-secondary border-opacity-25 my-4">
+    <div class="d-flex flex-wrap justify-content-between small text-secondary">
+      <span>&copy; 2026 RecallCare AI. All rights reserved.</span>
+      <span>Hindsight Persistent Memory &amp; Hybrid RAG Platform</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Architecture Stage Detail Modal -->
+<div class="modal fade" id="archNodeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span class="badge bg-info bg-opacity-25 text-info mb-1" id="modalStageTech">Component</span>
+          <h5 class="modal-title fw-bold" id="modalStageTitle">Stage Details</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body small">
+        <p id="modalStagePurpose" class="mb-3"></p>
+        <div class="row g-3">
+          <div class="col-md-4"><div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100"><strong class="text-info d-block mb-1">Input Data</strong><span id="modalStageInput" class="text-muted"></span></div></div>
+          <div class="col-md-4"><div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100"><strong class="text-primary d-block mb-1">Processing Steps</strong><span id="modalStageProcess" class="text-muted"></span></div></div>
+          <div class="col-md-4"><div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100"><strong class="text-success d-block mb-1">Output Data</strong><span id="modalStageOutput" class="text-muted"></span></div></div>
+        </div>
+        <div class="mt-3 p-2 px-3 rounded-3 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+          <span><strong>Integration Status:</strong></span>
+          <span id="modalStageStatus" class="badge bg-success"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // 1. Hero Cursor Parallax
+  const parallax = document.getElementById('heroParallax');
+  if (parallax && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    parallax.addEventListener('mousemove', (e) => {
+      const rect = parallax.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+      parallax.style.transform = `perspective(900px) rotateY(${x}deg) rotateX(${-y}deg)`;
+    });
+    parallax.addEventListener('mouseleave', () => {
+      parallax.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
+    });
+  }
+
+  // 2. Experience the Power of Memory (Real Backend API Comparison)
+  const memToggle = document.getElementById('landingMemToggle');
+  const memLabel = document.getElementById('landingMemLabel');
+  const cmpBtn = document.getElementById('runLandingCmpBtn');
+
+  memToggle.addEventListener('change', () => {
+    memLabel.textContent = memToggle.checked ? 'ON' : 'OFF';
+    memLabel.className = memToggle.checked ? 'text-success' : 'text-warning';
+  });
+
+  async function runComparisonSide(enabled) {
+    const resp = await fetch("{{ url_for('public.demo_compare_memory') }}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+      body: JSON.stringify({ query: 'My internet connection is disconnecting again.', memory_enabled: enabled })
+    });
+    return resp.json();
+  }
+
+  cmpBtn.addEventListener('click', async () => {
+    cmpBtn.disabled = true;
+    cmpBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Running Live API...';
+    try {
+      const [offData, onData] = await Promise.all([runComparisonSide(false), runComparisonSide(true)]);
+      if (offData.ok) {
+        document.getElementById('cmpOffReply').innerHTML = window.rcRenderMarkdown(offData.reply);
+        document.getElementById('cmpOffLatency').textContent = `${offData.provider_used} • ${offData.latency_ms}ms`;
+        document.getElementById('cmpOffComplaint').textContent = 'None recalled';
+        document.getElementById('cmpOffFailed').textContent = '0 flagged';
+        document.getElementById('cmpOffHsStatus').textContent = offData.memory_status;
+      }
+      if (onData.ok) {
+        document.getElementById('cmpOnReply').innerHTML = window.rcRenderMarkdown(onData.reply);
+        document.getElementById('cmpOnLatency').textContent = `${onData.provider_used} • ${onData.latency_ms}ms`;
+        document.getElementById('cmpOnComplaint').textContent = onData.previous_complaint ? `${onData.previous_complaint.title} (${onData.previous_complaint.status})` : 'No open complaint';
+        document.getElementById('cmpOnMemory').textContent = (onData.recalled_memories || []).slice(0, 2).map(m => m.summary).join(' | ') || 'None recalled';
+        document.getElementById('cmpOnFailed').textContent = (onData.failed_solutions || []).map(f => f.title).join(', ') || 'None flagged';
+        document.getElementById('cmpOnCitations').textContent = (onData.citations || []).map(c => c.title).join(', ') || 'None matched';
+        document.getElementById('cmpOnHsStatus').textContent = onData.memory_status;
+      }
+      window.rcShowToast('Live Hindsight ON vs OFF comparison complete.', 'success');
+    } catch (e) {
+      window.rcShowToast('Could not complete live comparison.', 'danger');
+    } finally {
+      cmpBtn.disabled = false;
+      cmpBtn.innerHTML = '<i class="fa-solid fa-play me-1"></i>Run Live API Test';
+    }
+  });
+
+  // 3. Architecture Clickable Stage Modals
+  const stageMeta = {
+    stage1: {
+      title: 'Stage 1 — Customer Query & Intent Detection',
+      tech: 'Flask + NLP Intent Classifier',
+      purpose: 'Detects customer intent (technical, billing, refund/warranty, account, ticket, or human escalation) and estimates sentiment.',
+      input: 'Sanitized customer message, optional attachment, language (en/te).',
+      process: 'Sensitive data scrubbing (cards, OTPs, passwords) + intent & sentiment scoring.',
+      output: 'Structured intent label, estimated sentiment, and safe query text.',
+      status: 'Active in routes/assistant.py'
+    },
+    stage2a: {
+      title: 'Stage 2A — RAG Knowledge Retrieval',
+      tech: 'ChromaDB + Multilingual Sentence Transformers + LangChain',
+      purpose: 'Retrieves grounded company policies, manuals, Help Centre articles, and troubleshooting guides.',
+      input: 'Customer query & user role access filter (blocks internal docs from customers).',
+      process: 'Vector similarity search against indexed PDF/DOCX/TXT/CSV chunks.',
+      output: 'Ranked document excerpts with source filename, chunk index, and similarity.',
+      status: 'Active (Local ChromaDB Vector Store)'
+    },
+    stage2b: {
+      title: 'Stage 2B — Hindsight Memory Intelligence',
+      tech: 'Hindsight Memory + hs-rerank-1 Inference',
+      purpose: 'Maintains isolated per-customer continuity across separate login sessions via Retain, Recall, and Reflect.',
+      input: 'Customer bank ID, current query, historical SolutionAttempts & Complaints.',
+      process: 'Cross-session recall, Hindsight Inference reranking, and failed-solution filtering.',
+      output: 'Prior complaints, learned preferences, and unsuccessful solutions to avoid.',
+      status: '{{ "Hindsight Inference Active (hs-rerank-1)" if hindsight_inference_configured else "Isolated Local Bank Active" }}'
+    },
+    stage3: {
+      title: 'Stage 3 — Context Fusion',
+      tech: 'LangChain RunnableParallel + Prompt Safety Wrapper',
+      purpose: 'Unifies current query, ChromaDB document citations, recalled memories, and failed solution guards.',
+      input: 'RAG chunks (Stage 2A) + Hindsight memories (Stage 2B).',
+      process: 'Prompt-injection sanitization treating retrieved text strictly as untrusted data.',
+      output: 'Grounded system prompt & context bundle.',
+      status: 'Active in services/orchestrator.py'
+    },
+    stage4: {
+      title: 'Stage 4 — Intelligent AI Agent',
+      tech: '{{ active_provider|upper }} ({{ active_model }})',
+      purpose: 'Generates context-aware responses, invokes Pydantic-validated agent tools, and validates source citations.',
+      input: 'Fused context + 10 authorized tool declarations.',
+      process: 'Executes Gemini primary (or switched Groq) with automatic fallback & malformed-call handling.',
+      output: 'Personalized answer avoiding repeated failed steps + tool audit events.',
+      status: '{{ "Gemini Connected" if gemini_configured else "Demo Mode" }}{{ " / Groq Connected" if groq_configured else "" }}'
+    },
+    stage5: {
+      title: 'Stage 5 — Confirmed Agent Actions',
+      tech: 'AgentToolRegistry + SupportTicket Engine',
+      purpose: 'Delivers grounded answers, creates authorized tickets, or prepares human escalation summaries.',
+      input: 'Validated tool call arguments & customer ownership verification.',
+      process: 'Executes create_support_ticket / escalate_to_human and logs ToolExecutionLog.',
+      output: 'Confirmed ticket ID, escalation timeline, or response.',
+      status: 'Active in services/agent_tools.py'
+    },
+    stage6: {
+      title: 'Stage 6 — Customer-Confirmed Feedback',
+      tech: 'Solution Outcome Feedback API',
+      purpose: 'Captures explicit customer confirmation ("Yes, it worked" / "No, still facing issue") distinct from suggestions.',
+      input: 'Customer click on outcome verification button + solution_title.',
+      process: 'Updates SolutionAttempt.confirmed_by_customer and raises priority if failed.',
+      output: 'Verified outcome state & alternative RAG retrieval if failed.',
+      status: 'Active (/assistant/api/solution-outcome/)'
+    },
+    stage7: {
+      title: 'Stage 7 — Retain & Memory Update',
+      tech: 'Hindsight Retain + SQLite3 Analytics',
+      purpose: 'Retains confirmed outcomes & preferences for future sessions without continuous LLM retraining.',
+      input: 'Sanitized interaction outcome & conversation telemetry.',
+      process: 'Writes to isolated Hindsight memory bank + SQLite Conversation/Message/Evaluation.',
+      output: 'Continuous cross-session improvement on future visits.',
+      status: 'Active (SQLite3 + Hindsight)'
+    }
+  };
+
+  document.querySelectorAll('.rc-pipe-stage').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      const d = stageMeta[card.dataset.stageId];
+      if (!d) return;
+      document.getElementById('modalStageTitle').textContent = d.title;
+      document.getElementById('modalStageTech').textContent = d.tech;
+      document.getElementById('modalStagePurpose').textContent = d.purpose;
+      document.getElementById('modalStageInput').textContent = d.input;
+      document.getElementById('modalStageProcess').textContent = d.process;
+      document.getElementById('modalStageOutput').textContent = d.output;
+      document.getElementById('modalStageStatus').textContent = d.status;
+      new bootstrap.Modal(document.getElementById('archNodeModal')).show();
+    });
+  });
+
+  // 4. Stage 6 Interactive Feedback Buttons
+  document.querySelectorAll('.landing-fb-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const worked = btn.dataset.worked === 'true';
+      const box = document.getElementById('landingFbResult');
+      box.classList.remove('d-none');
+      box.textContent = 'Recording outcome via backend tool...';
+      try {
+        const resp = await fetch("{{ url_for('public.demo_feedback') }}", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+          body: JSON.stringify({ worked, solution_title: 'Inspect upstream SNR & Ethernet link' })
+        });
+        const data = await resp.json();
+        box.textContent = data.summary || 'Feedback recorded.';
+      } catch (e) {
+        box.textContent = 'Could not record feedback.';
+      }
+    });
+  });
+
+  // 5. Watch Pipeline in Action (Preview vs Live Execution)
+  const watchBtn = document.getElementById('watchPipelineBtn');
+  const drawer = document.getElementById('pipelineActionDrawer');
+  const previewBtn = document.getElementById('modePreviewBtn');
+  const liveBtn = document.getElementById('modeLiveBtn');
+  const execLog = document.getElementById('pipelineExecutionLog');
+
+  function runPreviewAnimation() {
+    previewBtn.classList.add('active');
+    liveBtn.classList.remove('active');
+    const stages = Array.from(document.querySelectorAll('.rc-pipe-stage'));
+    stages.forEach(s => s.classList.remove('active-highlight'));
+    execLog.innerHTML = '<div class="text-info fw-semibold mb-2">Architecture Preview (Educational Animation):</div><div id="previewStepText" class="text-muted">Highlighting Stage 1...</div>';
+    let idx = 0;
+    const timer = setInterval(() => {
+      stages.forEach(s => s.classList.remove('active-highlight'));
+      if (idx >= stages.length) {
+        clearInterval(timer);
+        document.getElementById('previewStepText').textContent = 'Sequential Architecture Preview complete. Switch to "Live Execution" to inspect real backend API calls.';
+        return;
+      }
+      stages[idx].classList.add('active-highlight');
+      const d = stageMeta[stages[idx].dataset.stageId];
+      if (d) document.getElementById('previewStepText').textContent = `${d.title}: ${d.purpose}`;
+      idx++;
+    }, 850);
+  }
+
+  async function runLiveExecution() {
+    liveBtn.classList.add('active');
+    previewBtn.classList.remove('active');
+    execLog.innerHTML = '<div class="text-info"><i class="fa-solid fa-spinner fa-spin me-2"></i>Executing real backend pipeline on @demo_customer...</div>';
+    try {
+      const resp = await fetch("{{ url_for('public.demo_live_pipeline') }}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.RC_CSRF_TOKEN },
+        body: JSON.stringify({ query: 'My internet connection is disconnecting again.' })
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        execLog.innerHTML = `<div class="alert alert-danger mb-0">${esc(data.error)}</div>`;
+        return;
+      }
+      const rows = (data.events || []).map(ev => `
+        <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-secondary border-opacity-25">
+          <div><span class="badge ${ev.status === 'success' ? 'bg-success' : 'bg-warning text-dark'} me-2">${esc(ev.status)}</span><strong>${esc(ev.stage)}</strong> &mdash; <span class="text-muted">${esc(ev.detail)}</span></div>
+          <span class="text-info ms-2">${ev.duration_ms} ms</span>
+        </div>
+      `).join('');
+      execLog.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold text-success">Live Execution Completed (${esc(data.provider_used)})</span>
+          <span class="badge bg-info text-dark">Total: ${data.total_latency_ms} ms</span>
+        </div>
+        ${rows}
+      `;
+    } catch (e) {
+      execLog.innerHTML = '<div class="alert alert-danger mb-0">Live pipeline request failed.</div>';
+    }
+  }
+
+  watchBtn.addEventListener('click', () => {
+    drawer.classList.remove('d-none');
+    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    runPreviewAnimation();
+  });
+  previewBtn.addEventListener('click', runPreviewAnimation);
+  liveBtn.addEventListener('click', runLiveExecution);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'admin_base.html' %}
+{% block title %}AI, RAG &amp; API Health | Admin Portal{% endblock %}
+{% block page_title %}AI, RAG, Solution Outcomes &amp; API Health{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-2"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">AI Replies</div><h3 class="fw-bold mb-0">{{ total_replies }}</h3></div><span class="rc-icon-pill-sm"><i class="fa-solid fa-robot"></i></span></div></div></div>
+  <div class="col-6 col-md-2"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">Avg Latency</div><h3 class="fw-bold mb-0 text-info">{{ avg_latency }} ms</h3></div><span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-bolt"></i></span></div></div></div>
+  <div class="col-6 col-md-2"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">RAG Latency</div><h3 class="fw-bold mb-0 text-primary">{{ avg_rag_ms }} ms</h3></div><span class="rc-icon-pill-sm text-primary"><i class="fa-solid fa-layer-group"></i></span></div></div></div>
+  <div class="col-6 col-md-2"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">Avg Top Sim</div><h3 class="fw-bold mb-0 text-success">{{ avg_sim }}</h3></div><span class="rc-icon-pill-sm text-success"><i class="fa-solid fa-bullseye"></i></span></div></div></div>
+  <div class="col-6 col-md-2"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">Memory Rate</div><h3 class="fw-bold mb-0 text-info">{{ mem_rate }}%</h3></div><span class="rc-icon-pill-sm text-info"><i class="fa-solid fa-brain"></i></span></div></div></div>
+  <div class="col-6 col-md-2"><div class="rc-glass-card p-3"><div class="d-flex justify-content-between"><div><div class="small text-muted">Likes / Dislikes</div><h3 class="fw-bold mb-0">{{ likes }} / {{ dislikes }}</h3></div><span class="rc-icon-pill-sm text-success"><i class="fa-solid fa-thumbs-up"></i></span></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="rc-glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-heart-pulse text-info me-2"></i>API &amp; Infrastructure Health Monitoring</h5>
+        <a href="{{ url_for('admin_bp.api_health_dashboard') }}" class="btn btn-sm rc-btn-outline">Full API Health &rarr;</a>
+      </div>
+      {% for name, info in api_health.items() %}
+      <div class="p-2 rounded-3 border border-secondary border-opacity-25 mb-2 d-flex justify-content-between align-items-center small">
+        <div>
+          <strong class="text-uppercase">{{ name.replace('_', ' ') }}</strong>
+          <div class="text-muted" style="font-size:0.75rem;">{{ info.detail }}</div>
+        </div>
+        <div class="text-end">
+          <span class="badge {{ 'bg-success' if info.ok else 'bg-warning text-dark' }}">{{ info.status_label or ('Healthy' if info.ok else 'Fallback / Unset') }}</span>
+          {% if info.latency_ms %}<div class="text-muted" style="font-size:0.68rem;">{{ info.latency_ms }} ms</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="rc-glass-card p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-screwdriver-wrench text-warning me-2"></i>Successful vs Failed Solution Analytics</h5>
+      <div style="height:220px;"><canvas id="solAnalyticsChart"></canvas></div>
+      <div class="d-flex justify-content-around small text-muted mt-3">
+        <span><strong class="text-success">{{ sol_success }}</strong> Successful</span>
+        <span><strong class="text-danger">{{ sol_failed }}</strong> Failed</span>
+        <span><strong class="text-info">{{ sol_attempted }}</strong> Pending Confirmation</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  new Chart(document.getElementById('solAnalyticsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Successful', 'Failed', 'Attempted (Unconfirmed)'],
+      datasets: [{ data: [{{ sol_success }}, {{ sol_failed }}, {{ sol_attempted }}], backgroundColor: ['#22C55E', '#EF4444', '#06B6D4'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+</script>
+{% endblock %}
