@@ -347,7 +347,7 @@ Developed for HackWithHyderabad 4.0.
 
 ## 🎥 Project Demonstration
 
-- Demo Video: https://drive.google.com/file/d/1Dr20k3E_wkJ1FE2YEpKD33tuCgh9nsvD/view
+- Demo Video: https://youtu.be/ma8p8zXtRFk?si=LVLBkcG3ivV05eSN
 - Technical Article: https://dev.to/alekya14/how-failed-fixes-became-hindsight-memories-20ad 
 - LinkedIn Post: https://www.linkedin.com/in/venkata-sai-alekya-nerella-662b13332/
 
